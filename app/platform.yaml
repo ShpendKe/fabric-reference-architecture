@@ -21,7 +21,7 @@ workloads:
 external_ingestion:
   - group: Azure services
     items:
-      - { id: adf, name: Azure Data Factory, sub: Existing ADF pipelines, icon: pipeline, wl: az, summary: Keep existing Azure Data Factory pipelines and land data in OneLake or ADLS for a shortcut., learn: "https://learn.microsoft.com/azure/data-factory/introduction" }
+      - { id: adf, name: Azure Data Factory (PaaS), sub: Outside Fabric, icon: pipeline, wl: az, summary: "The separate Azure service, not the Fabric workload. Existing factories can be added to a Fabric workspace as an Azure Data Factory item, but their pipelines still run in Azure. Upgrade them step by step to Data Factory in Fabric.", learn: "https://learn.microsoft.com/fabric/data-factory/upgrade-planning-azure-data-factory" }
       - { id: eventhubs, name: Azure Event Hubs, sub: Event broker, icon: stream, wl: az, summary: Customer-owned event hubs feed Eventstream as a source., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/add-source-azure-event-hubs" }
       - { id: iothub, name: Azure IoT Hub, sub: Device telemetry, icon: device, wl: az, summary: Device-to-cloud telemetry ingested by Eventstream., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/add-source-azure-iot-hub" }
       - { id: aio, name: Azure IoT Operations, sub: Edge OPC UA and MQTT, icon: factory, wl: az, summary: Edge data flows send shop-floor data straight to an Eventstream custom endpoint., learn: "https://learn.microsoft.com/azure/iot-operations/connect-to-cloud/howto-configure-fabric-real-time-intelligence" }
@@ -36,17 +36,17 @@ external_ingestion:
 platform:
   ingest:
     title: Ingest
-    hint: Land, mirror, or reference data
+    hint: Data Factory, mirroring, shortcuts, and streaming
     items:
       - { id: mirroring, name: Mirroring, sub: Near real-time replicas, icon: mirror, wl: ol, summary: "No-ETL replication of Azure SQL, SQL Server, Oracle, SAP, Snowflake, Cosmos DB, PostgreSQL, BigQuery, and more into OneLake.", learn: "https://learn.microsoft.com/fabric/mirroring/overview" }
       - { id: openmirroring, name: Open mirroring, sub: Bring your own CDC, icon: mirror, wl: ol, summary: Any app or partner tool writes change data into a mirrored database in Delta format., learn: "https://learn.microsoft.com/fabric/mirroring/open-mirroring" }
       - { id: shortcut, name: Shortcuts, sub: Zero-copy references, icon: link, wl: ol, summary: "Point to ADLS, S3, GCS, Dataverse, or other workspaces without copying data.", learn: "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts" }
-      - { id: copyjob, name: Copy job, sub: Full or incremental copy, icon: copy, wl: df, summary: Simple batch or incremental copy from a source to Fabric without building a pipeline., learn: "https://learn.microsoft.com/fabric/data-factory/what-is-copy-job" }
-      - { id: pipeline, name: Pipelines, sub: Orchestration, icon: pipeline, wl: df, summary: Orchestrate copy, notebooks, dbt, and refreshes with 100+ connectors and triggers., learn: "https://learn.microsoft.com/fabric/data-factory/data-factory-overview" }
-      - { id: dataflow, name: Dataflow Gen2, sub: Low-code Power Query, icon: flow, wl: df, summary: Analyst-friendly ingestion and shaping with Power Query., learn: "https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-overview" }
+      - { id: copyjob, name: Copy job, sub: Data Factory · Incremental copy, icon: copy, wl: df, summary: Simple batch or incremental copy from a source to Fabric without building a pipeline., learn: "https://learn.microsoft.com/fabric/data-factory/what-is-copy-job" }
+      - { id: pipeline, name: Pipelines, sub: Data Factory · Orchestration, icon: pipeline, wl: df, summary: Orchestrate copy, notebooks, dbt, and refreshes with 100+ connectors and triggers., learn: "https://learn.microsoft.com/fabric/data-factory/data-factory-overview" }
+      - { id: dataflow, name: Dataflow Gen2, sub: Data Factory · Power Query, icon: flow, wl: df, summary: Analyst-friendly ingestion and shaping with Power Query., learn: "https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-overview" }
       - { id: eventstream, name: Eventstream, sub: Streaming ingest and routing, icon: stream, wl: rti, summary: "Capture, transform, and route events from Event Hubs, IoT Hub, Kafka, MQTT, and database CDC.", learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview" }
       - { id: rthub, name: Real-Time hub, sub: Catalog of streams, icon: hub, wl: rti, summary: Discover and connect all data streams and Fabric events in one place., learn: "https://learn.microsoft.com/fabric/real-time-hub/real-time-hub-overview" }
-      - { id: airflow, name: Apache Airflow job, sub: Code-first DAGs, icon: pipeline, wl: df, summary: Managed Apache Airflow to orchestrate Fabric items with Python DAGs., learn: "https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-concepts" }
+      - { id: airflow, name: Apache Airflow job, sub: Data Factory · Python DAGs, icon: pipeline, wl: df, summary: Managed Apache Airflow to orchestrate Fabric items with Python DAGs., learn: "https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-concepts" }
 
   agents:
     title: Agents & AI
