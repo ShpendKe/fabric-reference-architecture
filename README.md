@@ -4,6 +4,8 @@ Interactive Microsoft Fabric reference architectures by industry. Pick an indust
 
 This is an unofficial community project. It is inspired by the idea of interactive industry reference architectures, but the code and content here are written from scratch.
 
+Live: <https://shpendke.github.io/fabric-reference-architecture/>
+
 ## Run locally
 
 The page loads YAML with `fetch`, so it needs an HTTP server:
