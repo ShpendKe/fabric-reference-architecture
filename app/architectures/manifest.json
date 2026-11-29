@@ -1,0 +1,5 @@
+[
+  { "id": "manufacturing", "label": "Manufacturing" },
+  { "id": "retail", "label": "Retail" },
+  { "id": "banking", "label": "Banking" }
+]

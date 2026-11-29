@@ -1,0 +1,102 @@
+id: retail
+name: Retail
+description: Unify store, online, and supply chain data for demand forecasting, personalization, and stock availability.
+
+sources:
+  - group: Sales channels
+    tiles:
+      - id: pos
+        name: Point of sale
+        category: Store POS system
+        summary: Receipts, line items, returns, and payments per store and till.
+        mode: [batch, stream]
+        volume: 5-50 GB/day, 100-5k events/sec at peak
+        interval: Continuous and nightly
+        ingest: [eventstream, pipeline]
+      - id: ecom
+        name: E-commerce platform
+        category: Webshop and order management
+        summary: Orders, carts, and customer accounts from the online shop.
+        mode: [batch]
+        volume: 1-10 GB/day
+        interval: Near real time
+        ingest: [mirroring]
+      - id: clickstream
+        name: Web & app clickstream
+        category: Digital analytics events
+        summary: Page views, searches, and product interactions per session.
+        mode: [stream]
+        volume: 1k-50k events/sec
+        interval: Continuous
+        ingest: [eventstream]
+  - group: Operations
+    tiles:
+      - id: erp
+        name: ERP & merchandising
+        category: ERP (e.g. SAP, Dynamics 365)
+        summary: Article master, prices, promotions, purchase orders, and costs.
+        mode: [batch]
+        volume: 2-20 GB/day
+        interval: Hourly
+        ingest: [pipeline]
+      - id: wms
+        name: Warehouse management
+        category: WMS and inventory
+        summary: Stock on hand, movements, and replenishment per DC and store.
+        mode: [batch]
+        volume: 1-10 GB/day
+        interval: Hourly
+        ingest: [mirroring]
+      - id: loyalty
+        name: CRM & loyalty
+        category: Customer data (e.g. Dynamics 365 Customer Insights)
+        summary: Members, consent, segments, and campaign responses.
+        mode: [batch]
+        volume: under 5 GB/day
+        interval: Daily
+        ingest: [dataflow]
+      - id: external
+        name: Weather & events
+        category: External data in ADLS or S3
+        summary: Weather forecasts and local events that drive demand.
+        mode: [batch]
+        volume: under 1 GB/day
+        interval: Daily
+        ingest: [shortcut]
+
+platform:
+  eventstream: Stream POS receipts and clickstream into Fabric in seconds.
+  pipeline: Hourly ERP loads and nightly POS reconciliation.
+  mirroring: Keep order and inventory databases in sync in OneLake.
+  dataflow: Analyst-owned import and shaping of loyalty exports.
+  shortcut: Read weather and event data where the provider stores it.
+  eventhouse: Live sales and session data for the current trading day.
+  lakehouse: Medallion layers for sales, stock, and customer history.
+  warehouse: Star schema with store, article, calendar, and customer dimensions.
+  notebook: Sessionize clickstream and build demand features.
+  kql: Live basket and conversion metrics per store and channel.
+  datascience: Demand forecasts per article and store, and next-best-offer models.
+  semanticmodel: Sales, margin, and availability measures in Direct Lake.
+  powerbi: Category, store, and promotion performance.
+  rtdashboard: Trading-day cockpit for peak events like Black Friday.
+  activator: Alert store managers when a top seller is about to run out.
+  dataagent: Let category managers ask about sales and margin in plain language.
+  graphql: Serve recommendations and availability to the webshop.
+
+use_cases:
+  - id: forecast
+    name: Demand forecasting
+    summary: Forecast demand per article and store, including weather and promotions.
+    path: [pos, erp, external, pipeline, shortcut, lakehouse, warehouse, notebook, datascience, semanticmodel, powerbi]
+  - id: osa
+    name: On-shelf availability
+    summary: Combine live sales with stock to warn before a shelf runs empty.
+    path: [pos, wms, eventstream, mirroring, eventhouse, lakehouse, kql, activator, rtdashboard]
+  - id: personalization
+    name: Personalization
+    summary: Use behavior and purchase history to recommend products online.
+    path: [clickstream, ecom, loyalty, eventstream, mirroring, dataflow, lakehouse, notebook, datascience, graphql]
+  - id: selfservice
+    name: Self-service sales insights
+    summary: Give category managers governed numbers and a way to ask questions.
+    path: [pos, ecom, erp, pipeline, mirroring, lakehouse, warehouse, semanticmodel, powerbi, dataagent]

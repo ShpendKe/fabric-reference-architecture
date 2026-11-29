@@ -1,0 +1,101 @@
+id: manufacturing
+name: Manufacturing
+description: Connect shop floor telemetry with ERP and quality data to cut downtime, scrap, and energy cost.
+
+sources:
+  - group: Shop floor (OT)
+    tiles:
+      - id: iot
+        name: Sensors & PLCs
+        category: Industrial IoT via OPC UA / MQTT gateway
+        summary: Vibration, temperature, pressure, and cycle signals from machines, sent through Azure IoT Hub or Azure IoT Operations.
+        mode: [stream]
+        volume: 5k-100k events/sec
+        interval: Continuous
+        ingest: [eventstream]
+      - id: historian
+        name: Process historian
+        category: Time-series historian (e.g. AVEVA PI)
+        summary: Years of tag history used to train models and compare batches.
+        mode: [batch]
+        volume: 10-200 GB/day
+        interval: Hourly
+        ingest: [pipeline]
+      - id: mes
+        name: MES
+        category: Manufacturing execution system
+        summary: Work orders, batch genealogy, OEE states, and downtime reasons.
+        mode: [batch]
+        volume: 1-5 GB/day
+        interval: Near real time
+        ingest: [mirroring]
+  - group: Enterprise (IT)
+    tiles:
+      - id: erp
+        name: ERP
+        category: ERP (e.g. SAP S/4HANA)
+        summary: Materials, BOMs, production orders, cost centers, and maintenance notifications.
+        mode: [batch]
+        volume: 2-20 GB/day
+        interval: Hourly
+        ingest: [pipeline]
+      - id: qms
+        name: Quality (QMS / LIMS)
+        category: Quality and lab systems
+        summary: Inspection results, nonconformances, and lab measurements per batch.
+        mode: [batch]
+        volume: under 1 GB/day
+        interval: Daily
+        ingest: [copyjob]
+      - id: energy
+        name: Energy meters
+        category: Building and utility metering
+        summary: Electricity, gas, and compressed air per line, for energy per unit.
+        mode: [stream]
+        volume: 100-1k events/sec
+        interval: Continuous
+        ingest: [eventstream]
+      - id: supplier
+        name: Supplier files in ADLS
+        category: Partner data in Azure Data Lake Storage
+        summary: Delivery forecasts and certificates of analysis that partners drop into storage.
+        mode: [batch]
+        volume: under 1 GB/day
+        interval: Daily
+        ingest: [shortcut]
+
+platform:
+  eventstream: Route machine and meter telemetry, filter noise, and fan out to Eventhouse and Lakehouse.
+  pipeline: Nightly and hourly loads from ERP and historian into the bronze layer.
+  copyjob: Incremental copy of quality results without building a pipeline.
+  mirroring: Keep MES tables in sync in OneLake without custom CDC.
+  shortcut: Read supplier files in place, no copy.
+  eventhouse: Hot store for the last 30-90 days of telemetry, queried in seconds.
+  lakehouse: Bronze, silver, and gold for history, genealogy, and features.
+  warehouse: Conformed plant, line, product, and shift dimensions for finance and ops.
+  notebook: Cleanse tags, join telemetry to batches, and build OEE facts.
+  kql: Rolling aggregates, anomaly detection, and downtime windows in KQL.
+  datascience: Remaining useful life and quality prediction models.
+  semanticmodel: OEE, scrap, and energy measures in Direct Lake.
+  powerbi: Plant performance and cost reports for managers.
+  rtdashboard: Live line status for operators and shift leads.
+  activator: Alert maintenance in Teams when vibration crosses a learned threshold.
+  dataagent: Ask "Why did line 3 lose OEE last night?" in natural language.
+
+use_cases:
+  - id: pdm
+    name: Predictive maintenance
+    summary: Spot failing equipment early from telemetry patterns and create a work order before the breakdown.
+    path: [iot, historian, erp, eventstream, pipeline, eventhouse, lakehouse, kql, datascience, activator, rtdashboard]
+  - id: oee
+    name: OEE & downtime analytics
+    summary: One view of availability, performance, and quality per line and shift.
+    path: [mes, erp, mirroring, pipeline, lakehouse, warehouse, notebook, semanticmodel, powerbi, dataagent]
+  - id: quality
+    name: Quality prediction
+    summary: Predict scrap from process parameters and supplier material quality.
+    path: [historian, qms, supplier, pipeline, copyjob, shortcut, lakehouse, notebook, datascience, semanticmodel, powerbi]
+  - id: energy
+    name: Energy per unit
+    summary: Link energy use to produced units to find waste and shift load.
+    path: [energy, mes, eventstream, mirroring, eventhouse, lakehouse, kql, semanticmodel, powerbi, activator]

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fabric Reference Architectures</title>
+  <meta name="description" content="Interactive Microsoft Fabric reference architectures by industry.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Fabric Reference Architectures</h1>
+        <p class="sub">Community prototype by industry</p>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="field">
+        <span>Industry</span>
+        <select id="scenario"></select>
+      </label>
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="simple">Simplified</button>
+        <button data-view="detailed">Detailed</button>
+      </div>
+      <button id="theme" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2 id="title"></h2>
+      <p id="desc"></p>
+      <div class="usecases" id="usecases" role="group" aria-label="Use cases"></div>
+      <p class="uc-summary" id="uc-summary"></p>
+    </section>
+
+    <section class="diagram-wrap">
+      <div class="diagram" id="diagram">
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+      </div>
+      <div class="gov" id="gov"></div>
+    </section>
+
+    <p class="foot">
+      Unofficial community project. Volumes are illustrative ranges, not benchmarks.
+      Product names are trademarks of their owners.
+    </p>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <button class="icon-btn close" id="close" aria-label="Close details">✕</button>
+    <div id="drawer-body"></div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

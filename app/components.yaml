@@ -1,0 +1,168 @@
+# Shared Microsoft Fabric building blocks.
+# Scenarios reference these by id. Keep summaries short and factual.
+
+layers:
+  - id: ingest
+    name: Ingest
+    hint: Bring data into OneLake
+  - id: store
+    name: OneLake
+    hint: One copy of the data, Delta Parquet
+  - id: process
+    name: Process & analyze
+    hint: Transform, model, and score
+  - id: serve
+    name: Serve & act
+    hint: Reports, apps, agents, alerts
+
+components:
+  # Ingest
+  - id: pipeline
+    layer: ingest
+    name: Data Factory pipelines
+    workload: Data Factory
+    summary: Orchestrated batch copy and control flow from 100+ connectors, on schedule or by trigger.
+    learn: https://learn.microsoft.com/fabric/data-factory/data-factory-overview
+  - id: copyjob
+    layer: ingest
+    name: Copy job
+    workload: Data Factory
+    summary: Simple full or incremental copy from a source to Fabric without building a pipeline.
+    learn: https://learn.microsoft.com/fabric/data-factory/what-is-copy-job
+  - id: dataflow
+    layer: ingest
+    name: Dataflow Gen2
+    workload: Data Factory
+    summary: Low-code Power Query ingestion and shaping for analysts.
+    learn: https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-overview
+  - id: mirroring
+    layer: ingest
+    name: Mirroring
+    workload: OneLake
+    summary: Near real-time replication of operational databases into OneLake, no ETL to maintain.
+    learn: https://learn.microsoft.com/fabric/mirroring/overview
+  - id: shortcut
+    layer: ingest
+    name: Shortcuts
+    workload: OneLake
+    summary: Reference data in ADLS, S3, GCS, or other workspaces in place, without copying it.
+    learn: https://learn.microsoft.com/fabric/onelake/onelake-shortcuts
+  - id: eventstream
+    layer: ingest
+    name: Eventstream
+    workload: Real-Time Intelligence
+    summary: Capture, transform, and route streaming events from Event Hubs, IoT Hub, Kafka, and CDC.
+    learn: https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview
+
+  # Store
+  - id: lakehouse
+    layer: store
+    name: Lakehouse
+    workload: Data Engineering
+    summary: Files and Delta tables for bronze, silver, and gold layers, with a SQL analytics endpoint.
+    learn: https://learn.microsoft.com/fabric/data-engineering/lakehouse-overview
+  - id: warehouse
+    layer: store
+    name: Warehouse
+    workload: Data Warehouse
+    summary: Transactional T-SQL warehouse on Delta tables for governed dimensional models.
+    learn: https://learn.microsoft.com/fabric/data-warehouse/data-warehousing
+  - id: eventhouse
+    layer: store
+    name: Eventhouse
+    workload: Real-Time Intelligence
+    summary: KQL databases for high-volume time series, logs, and telemetry with low-latency queries.
+    learn: https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse
+  - id: sqldb
+    layer: store
+    name: SQL database
+    workload: Databases
+    summary: Operational SQL database in Fabric, replicated to OneLake automatically for analytics.
+    learn: https://learn.microsoft.com/fabric/database/sql/overview
+
+  # Process
+  - id: notebook
+    layer: process
+    name: Notebooks & Spark
+    workload: Data Engineering
+    summary: PySpark and Spark SQL for cleansing, joins, and medallion transformations.
+    learn: https://learn.microsoft.com/fabric/data-engineering/data-engineering-overview
+  - id: datascience
+    layer: process
+    name: Data Science & ML
+    workload: Data Science
+    summary: Train, track, and score models with MLflow experiments and batch scoring in Spark.
+    learn: https://learn.microsoft.com/fabric/data-science/data-science-overview
+  - id: kql
+    layer: process
+    name: KQL queryset
+    workload: Real-Time Intelligence
+    summary: Explore and aggregate streaming data with KQL, including update policies and materialized views.
+    learn: https://learn.microsoft.com/fabric/real-time-intelligence/kusto-query-set
+  - id: semanticmodel
+    layer: process
+    name: Semantic model
+    workload: Power BI
+    summary: Business measures and relationships, read straight from OneLake with Direct Lake.
+    learn: https://learn.microsoft.com/fabric/fundamentals/direct-lake-overview
+
+  # Serve
+  - id: powerbi
+    layer: serve
+    name: Power BI reports
+    workload: Power BI
+    summary: Interactive reports and dashboards on the semantic model.
+    learn: https://learn.microsoft.com/power-bi/fundamentals/power-bi-overview
+  - id: rtdashboard
+    layer: serve
+    name: Real-Time Dashboard
+    workload: Real-Time Intelligence
+    summary: Live tiles on KQL queries that refresh in seconds.
+    learn: https://learn.microsoft.com/fabric/real-time-intelligence/dashboard-real-time-create
+  - id: activator
+    layer: serve
+    name: Activator
+    workload: Real-Time Intelligence
+    summary: Detect conditions in data and trigger alerts, Teams messages, or Power Automate flows.
+    learn: https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-introduction
+  - id: dataagent
+    layer: serve
+    name: Data agent
+    workload: Data Science
+    summary: Conversational Q&A over lakehouse, warehouse, KQL, and semantic model data.
+    learn: https://learn.microsoft.com/fabric/data-science/concept-data-agent
+  - id: copilot
+    layer: serve
+    name: Copilot in Fabric
+    workload: Cross-workload
+    summary: Generative AI help for writing code, queries, and reports, and for summarizing data.
+    learn: https://learn.microsoft.com/fabric/fundamentals/copilot-fabric-overview
+  - id: graphql
+    layer: serve
+    name: API for GraphQL
+    workload: Data Engineering
+    summary: Expose Fabric data to applications through a single GraphQL endpoint.
+    learn: https://learn.microsoft.com/fabric/data-engineering/api-graphql-overview
+
+# Cross-cutting layer, always shown below the flow.
+governance:
+  - id: catalog
+    name: OneLake catalog
+    summary: Discover, explore, and govern items across the tenant.
+    learn: https://learn.microsoft.com/fabric/governance/onelake-catalog-overview
+  - id: purview
+    name: Microsoft Purview
+    summary: Sensitivity labels, data loss prevention, and lineage across Fabric.
+    learn: https://learn.microsoft.com/fabric/governance/microsoft-purview-fabric
+  - id: security
+    name: OneLake security
+    summary: Role-based access down to folders, tables, rows, and columns.
+    learn: https://learn.microsoft.com/fabric/onelake/security/get-started-security
+  - id: cicd
+    name: Git & deployment pipelines
+    summary: Source control and promotion from dev to test to prod.
+    learn: https://learn.microsoft.com/fabric/cicd/cicd-overview
+  - id: capacity
+    name: Capacity & monitoring
+    summary: Capacity metrics, Monitoring hub, and workspace monitoring.
+    learn: https://learn.microsoft.com/fabric/enterprise/metrics-app

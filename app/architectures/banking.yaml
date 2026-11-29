@@ -1,0 +1,101 @@
+id: banking
+name: Banking
+description: Bring core banking, payments, and customer data together for fraud detection, risk reporting, and customer 360.
+
+sources:
+  - group: Core & payments
+    tiles:
+      - id: core
+        name: Core banking
+        category: Core banking system on SQL Server or Oracle
+        summary: Accounts, balances, loans, and postings.
+        mode: [batch]
+        volume: 10-100 GB/day
+        interval: Near real time
+        ingest: [mirroring]
+      - id: payments
+        name: Card & payment events
+        category: Payment switch, Kafka topics
+        summary: Card authorizations, instant payments, and transfers as they happen.
+        mode: [stream]
+        volume: 500-20k events/sec
+        interval: Continuous
+        ingest: [eventstream]
+      - id: digital
+        name: Online & mobile banking
+        category: Digital channel logs
+        summary: Logins, device data, and session events from e-banking and the app.
+        mode: [stream]
+        volume: 1k-10k events/sec
+        interval: Continuous
+        ingest: [eventstream]
+  - group: Customer & risk
+    tiles:
+      - id: crm
+        name: CRM
+        category: CRM (e.g. Dynamics 365, Salesforce)
+        summary: Clients, advisors, interactions, and product holdings.
+        mode: [batch]
+        volume: 1-5 GB/day
+        interval: Hourly
+        ingest: [copyjob]
+      - id: kyc
+        name: KYC & AML case data
+        category: Compliance systems
+        summary: Customer due diligence, screening hits, and investigation cases.
+        mode: [batch]
+        volume: under 2 GB/day
+        interval: Daily
+        ingest: [pipeline]
+      - id: market
+        name: Market & reference data
+        category: Vendor feeds in cloud storage
+        summary: Prices, rates, ratings, and reference data from data vendors.
+        mode: [batch]
+        volume: 1-10 GB/day
+        interval: Daily
+        ingest: [shortcut]
+      - id: finance
+        name: General ledger
+        category: Finance system
+        summary: GL postings and cost allocation for regulatory and management reporting.
+        mode: [batch]
+        volume: 1-5 GB/day
+        interval: Daily
+        ingest: [pipeline]
+
+platform:
+  eventstream: Ingest card authorizations and digital channel events with sub-second latency.
+  mirroring: Replicate core banking tables into OneLake without load on batch windows.
+  copyjob: Incremental copy of CRM tables.
+  pipeline: Daily loads for compliance and finance systems, with controls and retries.
+  shortcut: Read vendor market data in place, one copy for all teams.
+  eventhouse: Hot store for transactions and sessions over the last weeks.
+  lakehouse: Medallion layers with full history for models and audit.
+  warehouse: Regulatory and risk data marts with T-SQL controls.
+  notebook: Build customer 360 and risk features with Spark.
+  kql: Velocity rules and anomaly scoring on live transactions.
+  datascience: Fraud, churn, and credit risk models with MLflow tracking.
+  semanticmodel: Risk, profitability, and customer measures in Direct Lake.
+  powerbi: Management, risk, and regulatory reporting.
+  rtdashboard: Fraud operations view with live alerts.
+  activator: Start a review or block flow when a transaction scores high risk.
+  dataagent: Let advisors ask questions about client portfolios in plain language.
+
+use_cases:
+  - id: fraud
+    name: Real-time fraud detection
+    summary: Score card and payment events in seconds and stop suspicious ones.
+    path: [payments, digital, core, eventstream, mirroring, eventhouse, lakehouse, kql, datascience, activator, rtdashboard]
+  - id: c360
+    name: Customer 360
+    summary: One view of client, products, interactions, and value for advisors.
+    path: [core, crm, digital, mirroring, copyjob, eventstream, lakehouse, notebook, semanticmodel, powerbi, dataagent]
+  - id: risk
+    name: Risk & regulatory reporting
+    summary: Traceable figures from source to report, with lineage and labels.
+    path: [core, finance, market, mirroring, pipeline, shortcut, lakehouse, warehouse, semanticmodel, powerbi]
+  - id: aml
+    name: AML monitoring
+    summary: Combine transactions with KYC data to prioritize investigation cases.
+    path: [payments, core, kyc, eventstream, mirroring, pipeline, eventhouse, lakehouse, kql, datascience, powerbi]
