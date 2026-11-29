@@ -63,7 +63,7 @@ const ICONS = {
 const icon = (name, cls = "") =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.app}</svg>`;
 
-const state = { manifest: [], plat: null, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map() };
+const state = { manifest: [], plat: null, explain: {}, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -138,7 +138,7 @@ function renderPlatform() {
   const found = `<div class="sec found"><h3>${esc(f.title)}</h3><p class="hint">${esc(f.hint)}</p>
     <div class="found-row">
       <div class="chips">${f.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div>
-      <div class="medallion">${f.medallion.map((m, i) => `${i ? '<span class="to">→</span>' : ""}<div class="medal ${m.name.toLowerCase()}"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></div>`).join("")}</div>
+      <div class="medallion">${f.medallion.map((m, i) => `${i ? '<span class="to">→</span>' : ""}<button class="medal ${m.name.toLowerCase()}" data-medal="${i}" title="See an example"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></button>`).join("")}</div>
     </div></div>`;
   return `<section class="panel p-plat" id="p-plat">
     <div class="plat-banner"><span class="logo"></span><strong>Microsoft Fabric</strong><span>One SaaS platform for data, analytics, and AI</span></div>
@@ -195,6 +195,7 @@ function renderLegend() {
 
 /* ---------- Use case focus ---------- */
 function pathIds(u) {
+  if (u.uses) return new Set([u.id, ...u.uses]);
   const ids = new Set(u.stages.flat());
   // Sources pull in their external ingestion helpers
   u.stages[0].forEach((id) => (get(id)?.item.via || []).forEach((v) => ids.add(v)));
@@ -204,6 +205,7 @@ function applyFocus() {
   const u = selected();
   const canvas = $("#canvas");
   canvas.classList.toggle("focus", !!u);
+  canvas.classList.toggle("team-focus", !!u?.uses);
   const ids = u ? pathIds(u) : null;
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("on", !!ids && ids.has(el.dataset.id)));
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
@@ -213,6 +215,10 @@ function renderPathbar(u) {
   const bar = $("#pathbar");
   if (!u) {
     bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>`;
+    return;
+  }
+  if (u.uses) {
+    bar.innerHTML = `<span class="uc-name">${esc(u.name)} work with:</span><span class="step">${u.uses.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span><button class="clear" data-uc="">Clear</button>`;
     return;
   }
   const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span>`);
@@ -249,7 +255,7 @@ function drawWires() {
 
   // Use case path
   const u = selected();
-  if (u) {
+  if (u?.stages) {
     const el = (id) => canvas.querySelector(`.tile[data-id="${CSS.escape(id)}"]`);
     const link = (a, b) => {
       const A = R(a), B = R(b);
@@ -324,6 +330,7 @@ const linkBtns = (ids) => ids.map((id) => `<button data-open="${esc(id)}">${esc(
 function showItem(id) {
   const e = get(id);
   if (!e) return;
+  const back = state.back ? '<button class="back" data-glossary>← Glossary</button>' : "";
   const it = e.item;
   const ucs = usedIn(id);
   const ucHtml = ucs.length ? `<h4>In these ${esc(state.arch.name.toLowerCase())} paths</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : "";
@@ -337,12 +344,93 @@ function showItem(id) {
       ${it.via ? `<h4>Helped by</h4><div class="links">${linkBtns(it.via)}</div>` : ""}${ucHtml}`, "var(--p-sources)");
     return;
   }
+  if (e.kind === "team") { showTeam(id); return; }
   const note = state.arch.notes?.[id];
   const wl = it.wl ? state.plat.workloads[it.wl]?.name : "";
-  openDrawer(`<span class="kicker">${esc(wl || e.group)}</span><h3>${esc(it.name)}${pv}</h3>
-    ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
-    ${note ? `<h4>In ${esc(state.arch.name.toLowerCase())}</h4><p>${esc(note)}</p>` : ""}
-    ${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+  const x = state.explain.items?.[id] || {};
+  const flow = x.in || x.out ? `<div class="io">${x.in ? `<span class="io-box">${esc(x.in)}</span><span class="io-arrow">→</span>` : ""}<span class="io-box me">${esc(it.name)}</span>${x.out ? `<span class="io-arrow">→</span><span class="io-box">${esc(x.out)}</span>` : ""}</div>` : "";
+  const tabs = [];
+  if (x.example) tabs.push(["Example", `<p>${esc(x.example)}</p>`]);
+  if (x.code) tabs.push(["Code", `<div class="code"><span class="lang">${esc(x.code.lang)}</span><pre><code>${esc(x.code.text.trimEnd())}</code></pre><button class="copy" data-copy>Copy</button></div>`]);
+  if (note) tabs.push([`In ${state.arch.name.toLowerCase()}`, `<p>${esc(note)}</p>`]);
+  if (it.summary && x.plain) tabs.push(["Details", `<p>${esc(it.summary)}</p>`]);
+  const tabHtml = tabs.length ? `<div class="tabs" role="tablist">${tabs.map(([t], i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${esc(t)}</button>`).join("")}</div>
+    ${tabs.map(([, h], i) => `<div class="tabp" data-p="${i}" ${i ? "hidden" : ""}>${h}</div>`).join("")}` : "";
+  const teams = teamsUsing(id);
+  const teamHtml = teams.length ? `<h4>Used by</h4><div class="links">${teams.map((t) => `<button data-team="${esc(t.id)}">${esc(t.name)}</button>`).join("")}</div>` : "";
+  openDrawer(`${back}<span class="kicker">${esc(wl || e.group)}</span><h3>${esc(it.name)}${pv}</h3>
+    ${x.plain ? `<p class="plain">${esc(x.plain)}</p>` : it.summary ? `<p class="plain">${esc(it.summary)}</p>` : ""}
+    ${flow}${tabHtml}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+}
+const teamsUsing = (id) => state.plat.teams.flatMap((g) => g.items).filter((t) => (t.uses || []).includes(id));
+function showTeam(id) {
+  const t = get(id)?.item;
+  if (!t) return;
+  const byKind = {};
+  (t.uses || []).forEach((u) => {
+    const e = get(u);
+    if (!e) return;
+    const k = e.kind === "plat" ? "In Fabric" : e.kind === "cons" ? "Consumes through" : "Around Fabric";
+    (byKind[k] ||= []).push(u);
+  });
+  const ucs = state.arch.agents.concat(state.arch.use_cases).filter((u) => u.stages.flat().some((x) => (t.uses || []).includes(x)));
+  openDrawer(`<span class="kicker">Team · ${esc(get(id).group)}</span><h3>${esc(t.name)}</h3><p class="plain">${esc(t.summary || "")}</p>
+    <p class="hint-line">Their components are highlighted on the map.</p>
+    ${Object.entries(byKind).map(([k, ids]) => `<h4>${esc(k)}</h4><div class="links">${linkBtns(ids)}</div>`).join("")}
+    ${ucs.length ? `<h4>Involved in these ${esc(state.arch.name.toLowerCase())} paths</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : ""}`, "var(--p-teams)");
+}
+
+/* ---------- Medallion demo ---------- */
+function showMedallion(i = 0) {
+  const d = state.explain.medallion_demo;
+  const st = d.stages[i];
+  const bad = new Set(st.bad || []);
+  openDrawer(`${state.back ? '<button class="back" data-glossary>← Glossary</button>' : ""}<span class="kicker">OneLake · concept</span><h3>Medallion architecture</h3>
+    <p class="plain">Data gets better in three steps. Click a layer to see the same orders at each stage.</p>
+    <div class="tabs medal-tabs" role="tablist">${d.stages.map((s, j) => `<button role="tab" class="m-${s.name.toLowerCase()}" data-medal="${j}" aria-selected="${j === i}">${esc(s.name)}</button>`).join('<span class="io-arrow">→</span>')}</div>
+    <p>${esc(st.note)}</p>
+    <div class="tbl-wrap"><table class="demo"><thead><tr>${st.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${st.rows.map((row, r) => `<tr class="${bad.has(r) ? "bad" : ""}">${row.map((c) => `<td>${c === "" ? '<em class="null">empty</em>' : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${bad.size ? '<p class="hint-line"><span class="bad-key"></span> Rows that the next step removes.</p>' : ""}
+    <h4>Which Fabric parts do this</h4><div class="links">${linkBtns(["lakehouse", "notebook", "mlv", "dbt", "dataflow"])}</div>`, "#0f8f7e");
+}
+
+/* ---------- Glossary ---------- */
+function glossaryEntries() {
+  const out = (state.explain.terms || []).map((t) => ({ name: t.term, text: t.def, see: t.see, kind: "Concept" }));
+  state.index.forEach((e, id) => {
+    if (!["plat", "ext", "cons", "cloud"].includes(e.kind)) return;
+    const x = state.explain.items?.[id];
+    out.push({ name: e.item.name, text: x?.plain || e.item.summary || "", id, kind: e.kind === "plat" ? "Fabric" : e.kind === "ext" ? "External" : e.kind === "cons" ? "Consumer" : "Azure", color: e.item.wl ? wlColor(e.item.wl) : "" });
+  });
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+function glossaryList(q = "") {
+  const k = q.trim().toLowerCase();
+  const rows = glossaryEntries().filter((g) => !k || g.name.toLowerCase().includes(k) || g.text.toLowerCase().includes(k));
+  if (!rows.length) return `<p class="hint-line">No match for "${esc(q)}".</p>`;
+  let letter = "";
+  return rows.map((g) => {
+    const L = g.name[0].toUpperCase();
+    const head = L !== letter ? `<div class="gl-letter">${esc((letter = L))}</div>` : "";
+    const attr = g.id ? `data-open="${esc(g.id)}" data-back="1"` : g.see === "medallion" ? `data-medal="0" data-back="1"` : "";
+    const tag = `<span class="gl-tag" ${g.color ? `style="--wc:${g.color}"` : ""}>${esc(g.kind)}</span>`;
+    return `${head}<div class="gl-item">${attr ? `<button class="gl-name" ${attr}>${esc(g.name)} ›</button>` : `<span class="gl-name">${esc(g.name)}</span>`}${tag}<p>${esc(g.text)}</p></div>`;
+  }).join("");
+}
+function showGlossary(q = state.glossaryQ || "") {
+  state.back = false;
+  openDrawer(`<span class="kicker">Reference</span><h3>Glossary</h3>
+    <p class="plain">Every component on the map plus the concepts behind it, in plain words.</p>
+    <input id="gl-q" class="gl-q" type="search" placeholder="Search, for example shortcut or CDC" value="${esc(q)}" autocomplete="off" aria-label="Search the glossary">
+    <div id="gl-list">${glossaryList(q)}</div>`, "var(--accent)");
+  const input = $("#gl-q");
+  input.addEventListener("input", () => { state.glossaryQ = input.value; $("#gl-list").innerHTML = glossaryList(input.value); });
+}
+function flash(id) {
+  const t = $(`#canvas .tile[data-id="${CSS.escape(id)}"]`);
+  if (!t) return;
+  t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
 }
 function showUseCase(id) {
   const u = get(id)?.item;
@@ -377,16 +465,54 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (b.id === "close") { closeDrawer(); return; }
+  if (b.id === "glossary" || "glossary" in b.dataset) { showGlossary(); return; }
+  if (b.dataset.tab !== undefined) {
+    const d = b.closest(".drawer");
+    d.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-selected", t === b));
+    d.querySelectorAll(".tabp").forEach((p) => (p.hidden = p.dataset.p !== b.dataset.tab));
+    return;
+  }
+  if ("copy" in b.dataset) {
+    navigator.clipboard?.writeText(b.parentElement.querySelector("code").innerText).then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); }).catch(() => {});
+    return;
+  }
+  if (b.dataset.medal !== undefined) {
+    if (b.dataset.back) state.back = true;
+    else if (!b.closest(".drawer")) state.back = false;
+    showMedallion(Number(b.dataset.medal));
+    return;
+  }
+  if (b.dataset.team) {
+    select(b.dataset.team);
+    state.back = false;
+    showTeam(b.dataset.team);
+    return;
+  }
   if ("uc" in b.dataset) {
     const id = b.dataset.uc;
     const inDrawer = !!b.closest(".drawer");
     select(id === state.sel && !inDrawer ? null : id);
-    if (id && b.classList.contains("uc-card")) showUseCase(id);
+    if (id && (b.classList.contains("uc-card") || inDrawer)) showUseCase(id);
     if (!id) closeDrawer();
     return;
   }
-  if (b.dataset.open) { showItem(b.dataset.open); return; }
-  if (b.dataset.id) showItem(b.dataset.id);
+  if (b.dataset.open) {
+    state.back = !!b.dataset.back || (state.back && !!b.closest(".drawer"));
+    showItem(b.dataset.open);
+    flash(b.dataset.open);
+    return;
+  }
+  if (b.dataset.id) {
+    state.back = false;
+    const id = b.dataset.id;
+    if (get(id)?.kind === "team") {
+      const on = state.sel !== id;
+      select(on ? id : null);
+      if (on) showTeam(id); else closeDrawer();
+      return;
+    }
+    showItem(id);
+  }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 window.addEventListener("resize", () => requestAnimationFrame(fit));
@@ -406,12 +532,14 @@ async function loadIndustry() {
 
 async function init() {
   try {
-    const [manifest, plat] = await Promise.all([
+    const [manifest, plat, explain] = await Promise.all([
       fetch("architectures/manifest.json", { cache: "no-store" }).then((r) => r.json()),
       loadYaml("platform.yaml"),
+      loadYaml("explain.yaml"),
     ]);
     state.manifest = manifest;
     state.plat = plat;
+    state.explain = explain || {};
     readParams();
     if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
     $("#industry").innerHTML = manifest.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");

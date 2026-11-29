@@ -122,20 +122,21 @@ platform:
       - { id: maps, name: Maps, sub: Live geospatial layers, icon: map, wl: rti, summary: Real-time and historical location data on a map., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/map/about-fabric-maps" }
 
 teams:
+  # uses: the components each role works with. Clicking a team highlights them.
   - group: Business
     items:
-      - { id: t-exec, name: Executives, icon: person }
-      - { id: t-biz, name: Business analysts, icon: person }
-      - { id: t-ops, name: Operations teams, icon: person }
-      - { id: t-risk, name: Risk & compliance, icon: person }
+      - { id: t-exec, name: Executives, icon: person, summary: "Follow KPIs and ask questions about the business without opening a data tool.", uses: [c-pbi, c-m365, c-teams, semanticmodel, dataagent, planning] }
+      - { id: t-biz, name: Business analysts, icon: person, summary: "Explore governed numbers, build reports and simple data preparation, and plan.", uses: [c-pbi, c-excel, c-m365, semanticmodel, directlake, dataflow, planning, dataagent, copilot, catalog] }
+      - { id: t-ops, name: Operations teams, icon: person, summary: "Watch live operations, react to alerts, and act on agent recommendations.", uses: [rtdashboard, activator, opsagent, maps, dtb, c-teams, c-automate, c-writeback] }
+      - { id: t-risk, name: Risk & compliance, icon: person, summary: "Check where figures come from, who can see what, and how sensitive data is protected.", uses: [purview, lineage, catalog, olsecurity, domains, warehouse, c-share, z-purview] }
   - group: Technical
     items:
-      - { id: t-de, name: Data engineers, icon: code }
-      - { id: t-ae, name: Analytics engineers, icon: code }
-      - { id: t-ds, name: Data scientists, icon: brain }
-      - { id: t-bi, name: BI developers, icon: chart }
-      - { id: t-app, name: App developers, icon: api }
-      - { id: t-admin, name: Fabric admins & governance, icon: shield }
+      - { id: t-de, name: Data engineers, icon: code, summary: "Bring data in, keep it fresh, and build the bronze and silver layers.", uses: [mirroring, openmirroring, shortcut, copyjob, pipeline, eventstream, rthub, airflow, lakehouse, eventhouse, notebook, mlv, z-git, z-adls] }
+      - { id: t-ae, name: Analytics engineers, icon: code, summary: "Turn clean data into tested, business-ready models.", uses: [lakehouse, warehouse, mlv, dbt, dataflow, sqlendpoint, semanticmodel, ontology, z-git] }
+      - { id: t-ds, name: Data scientists, icon: brain, summary: "Train and serve models and use AI on text and documents.", uses: [lakehouse, notebook, datascience, aifunctions, modelendpoint, kql, graph, cosmos] }
+      - { id: t-bi, name: BI developers, icon: chart, summary: "Build semantic models and reports, including write-back from reports.", uses: [semanticmodel, directlake, sqlendpoint, udf, copilot, c-pbi, c-excel, c-writeback] }
+      - { id: t-app, name: App developers, icon: api, summary: "Build apps and agents on top of Fabric data.", uses: [graphql, udf, sqldb, cosmos, modelendpoint, dataagent, c-apps, c-mcp, c-mcs, z-foundry] }
+      - { id: t-admin, name: Fabric admins & governance, icon: shield, summary: "Run the platform: identity, network, capacity, monitoring, and governance.", uses: [catalog, olsecurity, purview, domains, lineage, z-entra, z-kv, z-pl, z-git, z-mon, z-cap] }
 
 consumers:
   - group: BI & productivity

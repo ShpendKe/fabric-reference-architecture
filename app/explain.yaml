@@ -1,0 +1,377 @@
+# Plain-language explanations, examples, and the glossary.
+# Keyed by the ids in platform.yaml. Fields:
+#   plain:   one or two simple sentences, no jargon
+#   example: one concrete situation
+#   in/out:  what goes in and what comes out (shown as a small flow)
+#   code:    optional short sample { lang, text }
+# Keep claims in line with Microsoft Learn. Code samples are illustrative.
+
+items:
+  # ---------- Ingest ----------
+  mirroring:
+    plain: A live copy of an operational database inside OneLake. Fabric keeps the copy in sync, so nobody has to build or run a load job.
+    example: An order written to Azure SQL at 10:02 can be queried in OneLake moments later, without an ETL job and without extra load on the source batch window.
+    in: Database tables (Azure SQL, SQL Server, Oracle, Snowflake, Cosmos DB, ...)
+    out: Read-only Delta tables in OneLake
+  openmirroring:
+    plain: Mirroring for any source. A partner tool or your own app writes change files into a landing zone, and Fabric merges them into tables.
+    example: A partner CDC tool reads changes from SAP and drops them as Parquet files. Fabric turns them into an up-to-date table.
+    in: Change files from a partner tool or app
+    out: Mirrored Delta tables
+  shortcut:
+    plain: A pointer, like a shortcut on your desktop. The data stays where it is, but every Fabric engine reads it as if it lived in OneLake.
+    example: Weather files in an Amazon S3 bucket show up as a folder in your lakehouse. No copy, no second storage bill.
+    in: Data in ADLS, S3, GCS, Dataverse, or another workspace
+    out: A folder or table in OneLake that points to it
+  copyjob:
+    plain: The simplest way to move data from A to B. Pick a source and a target, choose full or incremental, and Fabric does the rest.
+    example: Every hour, copy only the new and changed rows from an on-premises SQL Server into a lakehouse table.
+    in: Databases, files, and SaaS apps
+    out: Tables or files in Fabric
+  pipeline:
+    plain: The conductor. A pipeline runs steps in a set order, with schedules, retries, and conditions.
+    example: Every night at 2:00, copy ERP data, run a cleansing notebook, then refresh the Power BI model. If a step fails, post a message in Teams.
+    in: A schedule, an event, or a manual start
+    out: Activities that run in order
+  dataflow:
+    plain: Power Query in the browser. Clean and shape data with clicks instead of code, much like in Excel.
+    example: An analyst removes test customers, splits a full-name column, and loads the result into a warehouse table.
+    in: Files, databases, SaaS apps
+    out: Clean tables in a lakehouse or warehouse
+  eventstream:
+    plain: A conveyor belt for live events. It takes events in, filters or enriches them on the way, and sends them where they are needed.
+    example: Machine readings from IoT Hub are filtered to temperature only, then sent to an Eventhouse for analysis and to Activator for alerts.
+    in: Event Hubs, IoT Hub, Kafka, MQTT, database change events
+    out: Eventhouse, lakehouse, Activator, or another stream
+  rthub:
+    plain: The catalog of all live data streams in your organization. Find a stream and connect to it in a few clicks.
+    example: An analyst finds the point-of-sale stream another team built and uses it in a new dashboard.
+    in: Streams and Fabric events
+    out: A searchable list you can connect to
+  airflow:
+    plain: Managed Apache Airflow inside Fabric, for teams that write their orchestration as Python code.
+    example: A DAG kept in Git runs a dbt job, then a notebook, then refreshes a semantic model.
+    in: Python DAG files
+    out: Scheduled runs of Fabric items
+
+  # ---------- Agents & AI ----------
+  dataagent:
+    plain: A chat assistant for your data. People ask in plain language, and the agent writes the query against the data sources you allowed.
+    example: '"Which three products lost the most margin last month?" The agent queries the semantic model and answers with a small table.'
+    in: A question in plain language
+    out: An answer based on governed data
+  opsagent:
+    plain: An agent that watches live data around the clock. When something drifts from your goal, it explains why and recommends an action in Teams.
+    example: Line 3 output falls well below plan. The agent posts a summary in Teams and suggests starting a maintenance flow. A person selects Yes or No.
+    in: Live data and your business goals
+    out: A Teams message with a recommended action
+  copilot:
+    plain: An AI helper built into each Fabric tool. It drafts code, SQL, or report pages from a description.
+    example: Type "monthly sales by region as a bar chart" and Copilot drafts the report page for you to review.
+    in: A request in plain language
+    out: A draft of code, a query, or a report
+  aifunctions:
+    plain: Call a large language model like a normal function, on thousands of rows at once.
+    example: Label 50,000 customer reviews as positive, negative, neutral, or mixed with one line of code.
+    in: A text column
+    out: A new column with the result
+    code:
+      lang: Python (pandas)
+      text: |
+        # Label each review. Always review AI output.
+        df["sentiment"] = df["review"].ai.analyze_sentiment()
+
+  # ---------- Fabric IQ ----------
+  ontology:
+    plain: A shared dictionary of your business. It defines what a Customer, an Asset, or an Order is, how they relate, and which tables hold their data.
+    example: '"Asset" is linked to sensor data in the Eventhouse and to work orders in the lakehouse, so people and agents mean the same thing.'
+    in: Tables in OneLake
+    out: Business entities and relationships
+  graph:
+    plain: Stores data as dots and lines, so you can follow connections that are hard to see in tables.
+    example: Follow money from account to account over several hops to spot a mule network.
+    in: Node and edge tables in OneLake
+    out: Connected results you can explore
+    code:
+      lang: GQL
+      text: |
+        MATCH (a:Account)-[t:transfer WHERE t.amount > 10000]->{1,4}(b:Account)
+        RETURN DISTINCT a.id, b.id
+        LIMIT 100
+  semanticmodel:
+    plain: The business layer under every report. It defines measures like Revenue or Margin once, so every report shows the same number.
+    example: '"Gross margin %" is defined in one place. Fifty reports and the data agent all use that one definition.'
+    in: Tables in OneLake
+    out: Measures, hierarchies, and relationships
+    code:
+      lang: DAX
+      text: |
+        Gross margin % =
+        DIVIDE ( [Revenue] - [Cost], [Revenue] )
+  planning:
+    plain: Budgets, forecasts, and what-if plans on top of a semantic model, without exporting to Excel.
+    example: Finance enters next year's targets per region and compares them with actuals in the same place.
+    in: A semantic model
+    out: Plans and forecasts next to actuals
+  dtb:
+    plain: A digital copy of your physical operation. You model sites, lines, and machines and map their live data to them.
+    example: Each pump becomes an entity with its temperature, vibration, and maintenance history in one view.
+    in: Sensor and maintenance data
+    out: An asset model with mapped data
+
+  # ---------- Govern & secure ----------
+  catalog:
+    plain: The search page for everything in Fabric. Find tables, reports, and owners, and see which items are endorsed.
+    example: A new analyst searches for "customer" and finds the certified Customer 360 model and who owns it.
+  olsecurity:
+    plain: Define once who may see which tables, rows, or columns. Fabric engines apply the same rule when they read the data.
+    example: Sales reps in Germany see only German customers, whether they use a Spark notebook, the SQL endpoint, or a Direct Lake report.
+  purview:
+    plain: Protection that travels with the data. Sensitivity labels stay on the data and can restrict access even after export.
+    example: A report labeled "Highly confidential" keeps its label when exported to Excel. A DLP policy alerts when a dataset contains credit card numbers.
+  domains:
+    plain: Group workspaces by business area, such as Finance or Sales, so each area can manage its own data.
+    example: The Finance domain has its own owners who decide which datasets get the "Certified" badge.
+  lineage:
+    plain: A map of where data comes from and where it goes.
+    example: Before you change a column in the ERP table, you see which reports would break.
+
+  # ---------- Store & process ----------
+  lakehouse:
+    plain: A data lake with tables on top. Keep raw files and clean tables in one place and query them with Spark or SQL.
+    example: Raw JSON files land in the Files area, and clean Delta tables appear under Tables, ready for SQL.
+    in: Files and tables
+    out: Delta tables with a SQL endpoint
+    code:
+      lang: T-SQL (SQL analytics endpoint)
+      text: |
+        SELECT TOP 10 order_id, customer_id, amount
+        FROM silver_orders
+        WHERE order_date >= '2026-01-01';
+  warehouse:
+    plain: A fully managed SQL data warehouse. Write T-SQL, use transactions, and build star schemas.
+    example: Finance loads the general ledger into fact and dimension tables and updates several tables in one transaction.
+    in: Clean data from the lakehouse or sources
+    out: Fact and dimension tables
+    code:
+      lang: T-SQL
+      text: |
+        BEGIN TRANSACTION;
+          UPDATE dim_customer SET segment = 'Gold' WHERE customer_id = 42;
+          INSERT INTO fact_sales (customer_id, amount) VALUES (42, 199.00);
+        COMMIT;
+  eventhouse:
+    plain: A database built for time-stamped data like logs and sensor readings. It keeps answering fast even with billions of rows.
+    example: Query the last 24 hours of temperature readings from thousands of machines in seconds.
+    in: Events and telemetry
+    out: KQL tables, also available in OneLake
+  sqldb:
+    plain: A regular SQL database for apps, running inside Fabric. Its data is copied to OneLake for analytics automatically.
+    example: A store app writes price changes to the SQL database. Analysts see them in OneLake shortly after.
+    in: App reads and writes
+    out: Operational tables plus a copy in OneLake
+  cosmos:
+    plain: A fast NoSQL database for apps that store JSON documents, with vector search for AI apps.
+    example: The webshop stores recommendations per customer and reads them back in milliseconds.
+    in: JSON documents from apps
+    out: Fast reads for apps plus a copy in OneLake
+  notebook:
+    plain: A page where you write and run code step by step, mostly Python and Spark, right next to the data.
+    example: A data engineer removes duplicate orders and writes a clean silver table.
+    in: Bronze tables
+    out: Silver or gold tables
+    code:
+      lang: PySpark
+      text: |
+        df = spark.read.table("bronze_orders")
+        (df.dropDuplicates(["order_id"])
+           .filter("amount IS NOT NULL")
+           .write.mode("overwrite").saveAsTable("silver_orders"))
+  mlv:
+    plain: Describe the table you want in SQL, and Fabric keeps it up to date, refreshing dependent tables in the right order.
+    example: Silver orders and gold daily sales are defined as views. When bronze changes, Fabric refreshes both in order.
+    in: Bronze or silver tables
+    out: Silver or gold tables that stay current
+    code:
+      lang: Spark SQL
+      text: |
+        CREATE MATERIALIZED LAKE VIEW IF NOT EXISTS silver.orders_clean AS
+        SELECT DISTINCT order_id, customer_id,
+               CAST(amount AS DECIMAL(10,2)) AS amount
+        FROM bronze.orders
+        WHERE amount IS NOT NULL;
+  dbt:
+    plain: Build data models as SQL files with tests and documentation. dbt works out the order and runs them for you.
+    example: A test stops the run if any order has no customer.
+    in: SQL model files
+    out: Tested tables in the warehouse
+    code:
+      lang: dbt model (SQL)
+      text: |
+        select customer_id, sum(amount) as revenue
+        from {{ ref('stg_orders') }}
+        group by customer_id
+  datascience:
+    plain: Train and track machine learning models next to the data, then score large tables with them.
+    example: A forecast model trained on three years of sales is logged with MLflow and scores every store each night.
+    in: Training data in OneLake
+    out: A registered model and scored tables
+  kql:
+    plain: A saved set of KQL queries. KQL is a query language made for logs and time series.
+    example: Find machines whose temperature rose more than 10 degrees in the last hour.
+    in: Eventhouse tables
+    out: Results, charts, and dashboard tiles
+    code:
+      lang: KQL
+      text: |
+        Telemetry
+        | where Timestamp > ago(1h)
+        | summarize maxT = max(Temperature), minT = min(Temperature) by MachineId
+        | where maxT - minT > 10
+  udf:
+    plain: Small pieces of Python business logic that you write once and call from pipelines, notebooks, reports, or apps.
+    example: A function checks discount rules and saves the decision. A button in a Power BI report calls it.
+    in: Parameters from the caller
+    out: A result or a database write
+    code:
+      lang: Python
+      text: |
+        import fabric.functions as fn
+        udf = fn.UserDataFunctions()
+
+        @udf.function()
+        def approve_discount(price: float, discount: float) -> bool:
+            return discount <= 0.2 * price
+
+  # ---------- Serve ----------
+  sqlendpoint:
+    plain: Every lakehouse gets a read-only SQL entrance. Analysts query its tables with the SQL tools they already know.
+    example: Connect SQL Server Management Studio or VS Code and query lakehouse tables with T-SQL.
+    in: Lakehouse and mirrored tables
+    out: T-SQL query results
+  directlake:
+    plain: Power BI reads the tables in OneLake directly. No import copy to refresh and no slow live queries to the source.
+    example: A large sales table shows up in a report right after the nightly load, without a separate import refresh.
+    in: Delta tables in OneLake
+    out: Fast Power BI reports
+  graphql:
+    plain: An API that apps call to get exactly the fields they need from Fabric data.
+    example: A store app asks for the five top-selling products of one store and gets just those fields back.
+    in: A GraphQL query from an app
+    out: JSON with only the requested fields
+    code:
+      lang: GraphQL
+      text: |
+        query {
+          products(first: 5) {
+            items { ProductId Name UnitsSold }
+          }
+        }
+  modelendpoint:
+    plain: Turns a trained model into a web address that apps call to get a prediction right away.
+    example: The loan app sends an application and gets a risk score back while the customer waits.
+    in: A request with input values
+    out: A prediction
+  activator:
+    plain: '"If this, then that" for data. It watches values and acts when a rule is met.'
+    example: If a freezer stays above -15 °C for 10 minutes, message the store manager in Teams.
+    in: Streams, KQL queries, or Power BI visuals
+    out: Teams messages, emails, flows, or Fabric jobs
+  rtdashboard:
+    plain: A dashboard on live data that refreshes every few seconds.
+    example: The control room watches line speed, scrap rate, and alarms update in near real time.
+    in: KQL queries on an Eventhouse
+    out: Live tiles and charts
+  maps:
+    plain: Shows live and historical location data on an interactive map.
+    example: Delivery trucks move on the map, colored by how late they are.
+    in: Location data with coordinates
+    out: Map layers
+
+  # ---------- External ingestion ----------
+  adf:
+    plain: The separate Azure service many companies already use for ETL. It is not part of Fabric, but it can be shown and managed inside a Fabric workspace.
+    example: Keep 200 existing ADF pipelines running while you move them one by one to Data Factory in Fabric.
+  eventhubs:
+    plain: A large mailbox for events in Azure. Apps post events, and Eventstream picks them up.
+    example: The e-banking backend publishes login events to Event Hubs, and Eventstream reads them.
+  iothub:
+    plain: The Azure front door for connected devices. It receives device messages securely.
+    example: Freezers in 300 stores send their temperature every minute through IoT Hub.
+  aio:
+    plain: Software that runs at the edge, in the plant, and connects machines to the cloud.
+    example: OPC UA data from a press line is collected on site and sent to an Eventstream.
+  eventgrid:
+    plain: An Azure service that routes events, including MQTT messages from devices.
+    example: Sensors publish MQTT messages, and Event Grid forwards them to Eventstream.
+  gateway:
+    plain: A small program inside your network that lets Fabric reach data behind the firewall, without opening the firewall to the internet.
+    example: A copy job reads an on-premises SQL Server through the gateway.
+  openmirrorpartners:
+    plain: Third-party tools that already know how to read changes from systems like SAP, Db2, or Oracle and write them into open mirroring.
+    example: A partner tool streams changes from SAP S/4HANA into a mirrored database in Fabric.
+  kafka:
+    plain: Popular open-source streaming platforms. Eventstream can read from them directly.
+    example: A payment switch publishes transactions to Kafka, and Eventstream reads them.
+  dataverse:
+    plain: The data store behind Dynamics 365 and Power Apps. Link to Fabric makes its tables visible in OneLake without copy pipelines.
+    example: CRM accounts and opportunities appear as tables in a Fabric lakehouse.
+
+# Concepts that are not a single component on the map.
+terms:
+  - { term: Tenant, def: "Your organization's single Fabric environment, tied to your Microsoft Entra ID directory." }
+  - { term: Capacity, def: "The pool of compute you pay for. All workloads in the workspaces assigned to it share it." }
+  - { term: Workspace, def: "A folder for a team or project. It holds items and defines who has access." }
+  - { term: Item, def: "Anything you create in a workspace, such as a lakehouse, a pipeline, a report, or an agent." }
+  - { term: Workload, def: "A family of Fabric tools for one job, such as Data Factory, Data Engineering, or Real-Time Intelligence. The colors on this page show workloads." }
+  - { term: OneLake, def: "The single data lake that comes with every Fabric tenant. All workloads store and read their tables here.", see: medallion }
+  - { term: Delta Lake, def: "An open table format on top of Parquet files. It adds transactions and history. Fabric stores tables in Delta by default." }
+  - { term: Apache Iceberg, def: "Another open table format. OneLake can expose Delta tables as Iceberg so tools like Snowflake can read them." }
+  - { term: Parquet, def: "A compressed, column-based file format that analytics engines read very quickly." }
+  - { term: Medallion architecture, def: "A way to organize data in three layers: Bronze (raw), Silver (cleaned), Gold (business-ready). Click to see an example.", see: medallion }
+  - { term: CDC (change data capture), def: "Reading only the rows that changed in a source system, instead of copying everything again." }
+  - { term: Batch vs streaming, def: "Batch moves data in chunks on a schedule, like every night. Streaming moves each event as it happens." }
+  - { term: ETL and ELT, def: "Extract, transform, load. ELT loads raw data first and transforms it inside the platform, which is the usual pattern in Fabric." }
+  - { term: Zero-copy, def: "Using data where it already is instead of copying it. Shortcuts, mirroring into OneLake, and external data sharing follow this idea." }
+  - { term: Apache Spark, def: "An engine that splits big data jobs across many machines. Notebooks in Fabric use it." }
+  - { term: T-SQL, def: "Microsoft's SQL dialect. Used in the warehouse, the SQL analytics endpoint, and SQL database." }
+  - { term: KQL, def: "Kusto Query Language. Reads like a pipeline of steps and is made for logs and time series." }
+  - { term: DAX, def: "The formula language for measures in Power BI semantic models." }
+  - { term: GQL, def: "Graph Query Language, the ISO standard query language used by Graph in Fabric." }
+  - { term: Star schema, def: "A table design with one fact table (for example, sales) surrounded by dimension tables (customer, product, date)." }
+  - { term: Data mesh, def: "Each business domain owns and publishes its own data products, with shared rules for the whole company." }
+  - { term: Endorsement, def: "A badge that marks an item as Promoted or Certified, so people know which data to trust." }
+  - { term: Sensitivity label, def: "A Purview tag such as Confidential that controls who can open or export data." }
+  - { term: Agent, def: "An AI assistant that can reason over data and take steps toward a goal, such as answering a question or recommending an action." }
+  - { term: MCP (Model Context Protocol), def: "An open standard that lets AI assistants call tools and data sources in a uniform way." }
+  - { term: Preview vs GA, def: "Preview features can still change and may have limits. GA (general availability) means fully supported for production." }
+  - { term: SaaS, def: "Software as a service. Fabric runs as one service from Microsoft, so there are no servers for you to manage." }
+
+# Interactive medallion example shown when you click Bronze, Silver, or Gold.
+medallion_demo:
+  columns: [order_id, customer, amount, order_time]
+  stages:
+    - name: Bronze
+      note: Raw data exactly as it arrived. Duplicates, missing values, and text instead of numbers are still there.
+      columns: [order_id, customer, amount, order_time]
+      rows:
+        - ["1001", "acme ag ", "120.50", "2026-03-01T10:02:11Z"]
+        - ["1001", "acme ag ", "120.50", "2026-03-01T10:02:11Z"]
+        - ["1002", "", "abc", "2026-03-01T10:05:40Z"]
+        - ["1003", "Contoso", "89.9", "2026-03-01T11:17:03Z"]
+        - ["1004", "acme ag", "45", "2026-03-02T08:30:00Z"]
+      bad: [1, 2]
+    - name: Silver
+      note: Cleaned and typed. The duplicate and the broken row are gone, names are standardized, and amounts are numbers.
+      columns: [order_id, customer, amount, order_date]
+      rows:
+        - ["1001", "Acme AG", "120.50", "2026-03-01"]
+        - ["1003", "Contoso", "89.90", "2026-03-01"]
+        - ["1004", "Acme AG", "45.00", "2026-03-02"]
+    - name: Gold
+      note: Business-ready. Revenue per customer and day, the shape a report or an agent needs.
+      columns: [order_date, customer, revenue, orders]
+      rows:
+        - ["2026-03-01", "Acme AG", "120.50", "1"]
+        - ["2026-03-01", "Contoso", "89.90", "1"]
+        - ["2026-03-02", "Acme AG", "45.00", "1"]

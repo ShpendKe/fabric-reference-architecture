@@ -38,6 +38,9 @@ The page follows the shape of an interactive reference architecture poster:
 - **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
 
 Select a use case or agent to highlight its path and draw the flow from source to consumer.
+Select a team to highlight the components that role works with.
+
+Select a component to read a plain-language explanation, an input and output flow, an example, and for many components a short code sample. Select Bronze, Silver, or Gold to step through a small medallion example. The **Glossary** button lists every component and the main concepts with search.
 
 ## Add an industry
 
@@ -49,7 +52,9 @@ Select a use case or agent to highlight its path and draw the flow from source t
    - `notes`: one line per Fabric item that explains its role in this industry
 3. Add the file to `app/architectures/manifest.json`.
 
-Shared Fabric items, teams, consumers, and Azure services live in `app/platform.yaml`. Every item links to Microsoft Learn. Items with `preview: true` are documented as preview on Microsoft Learn.
+Shared Fabric items, teams, consumers, and Azure services live in `app/platform.yaml`. Every item links to Microsoft Learn. Items with `preview: true` are documented as preview on Microsoft Learn. Each team lists the components it `uses`.
+
+Plain-language explanations, examples, code samples, glossary terms, and the medallion example live in `app/explain.yaml`, keyed by the same ids.
 
 ## Structure
 
@@ -59,6 +64,7 @@ app/
   styles.css          layout, light and dark tokens
   app.js              renderer: panels, icons, wires, use case paths, zoom, drawer
   platform.yaml       Fabric platform, external ingestion, teams, consumers, Azure services
+  explain.yaml        Plain-language explanations, examples, code samples, glossary
   architectures/      one YAML per industry + manifest.json
 ```
 
