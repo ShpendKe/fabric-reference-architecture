@@ -1,102 +1,91 @@
 id: retail
 name: Retail
-description: Unify store, online, and supply chain data for demand forecasting, personalization, and stock availability.
+description: Unify store, online, and supply chain data for demand forecasting, on-shelf availability, and personalization.
 
 sources:
-  - group: Sales channels
-    tiles:
-      - id: pos
-        name: Point of sale
-        category: Store POS system
-        summary: Receipts, line items, returns, and payments per store and till.
-        mode: [batch, stream]
-        volume: 5-50 GB/day, 100-5k events/sec at peak
-        interval: Continuous and nightly
-        ingest: [eventstream, pipeline]
-      - id: ecom
-        name: E-commerce platform
-        category: Webshop and order management
-        summary: Orders, carts, and customer accounts from the online shop.
-        mode: [batch]
-        volume: 1-10 GB/day
-        interval: Near real time
-        ingest: [mirroring]
-      - id: clickstream
-        name: Web & app clickstream
-        category: Digital analytics events
-        summary: Page views, searches, and product interactions per session.
-        mode: [stream]
-        volume: 1k-50k events/sec
-        interval: Continuous
-        ingest: [eventstream]
-  - group: Operations
-    tiles:
-      - id: erp
-        name: ERP & merchandising
-        category: ERP (e.g. SAP, Dynamics 365)
-        summary: Article master, prices, promotions, purchase orders, and costs.
-        mode: [batch]
-        volume: 2-20 GB/day
-        interval: Hourly
-        ingest: [pipeline]
-      - id: wms
-        name: Warehouse management
-        category: WMS and inventory
-        summary: Stock on hand, movements, and replenishment per DC and store.
-        mode: [batch]
-        volume: 1-10 GB/day
-        interval: Hourly
-        ingest: [mirroring]
-      - id: loyalty
-        name: CRM & loyalty
-        category: Customer data (e.g. Dynamics 365 Customer Insights)
-        summary: Members, consent, segments, and campaign responses.
-        mode: [batch]
-        volume: under 5 GB/day
-        interval: Daily
-        ingest: [dataflow]
-      - id: external
-        name: Weather & events
-        category: External data in ADLS or S3
-        summary: Weather forecasts and local events that drive demand.
-        mode: [batch]
-        volume: under 1 GB/day
-        interval: Daily
-        ingest: [shortcut]
+  - group: Structured
+    items:
+      - { id: erp, name: ERP & merchandising, sub: "SAP, Dynamics 365", icon: erp, mode: [cdc, batch], volume: 2-20 GB/day, interval: Hourly, ingest: [mirroring, pipeline], summary: "Article master, prices, promotions, purchase orders, and costs." }
+      - { id: oms, name: Order management, sub: Azure SQL or PostgreSQL, icon: db, mode: [cdc], volume: 1-10 GB/day, interval: Near real time, ingest: [mirroring], summary: "Online orders, returns, and fulfillment status." }
+      - { id: wms, name: Warehouse management, sub: Oracle or SQL Server, icon: warehouse, mode: [cdc], volume: 1-10 GB/day, interval: Near real time, ingest: [mirroring], summary: "Stock on hand, movements, and replenishment per DC and store." }
+      - { id: loyalty, name: CRM & loyalty, sub: Dynamics 365 / Dataverse, icon: person, mode: [batch], volume: under 5 GB/day, interval: Near real time, ingest: [shortcut], via: [dataverse], summary: "Members, consent, segments, and campaign responses through Link to Fabric." }
+  - group: Semi-structured
+    items:
+      - { id: catalog, name: Product catalog, sub: PIM JSON feeds, icon: tag, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [copyjob], summary: "Product attributes, images, and descriptions." }
+      - { id: ecomdb, name: Carts & sessions, sub: Azure Cosmos DB, icon: db, mode: [cdc], volume: 1-5 GB/day, interval: Near real time, ingest: [mirroring], summary: "Shopping carts and user profiles from the webshop database." }
+  - group: Unstructured
+    items:
+      - { id: reviews, name: Reviews & service chats, sub: Text from web and contact center, icon: doc, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [copyjob], summary: "Customer reviews and chat transcripts for sentiment and topics." }
+  - group: Streaming & IoT
+    items:
+      - { id: pos, name: Point of sale, sub: Receipts per till, icon: cart, mode: [stream, batch], volume: "100-5k events/sec at peak", interval: Continuous, ingest: [eventstream, pipeline], via: [eventhubs], summary: "Receipts, line items, returns, and payments, streamed and reconciled nightly." }
+      - { id: clickstream, name: Web & app clickstream, sub: Digital analytics events, icon: stream, mode: [stream], volume: 1k-50k events/sec, interval: Continuous, ingest: [eventstream], via: [eventhubs, kafka], summary: "Page views, searches, and product interactions." }
+      - { id: shelf, name: Store IoT, sub: Shelf sensors, cold chain, icon: device, mode: [stream], volume: 100-5k events/sec, interval: Continuous, ingest: [eventstream], via: [iothub], summary: "Shelf weight sensors, freezer temperatures, and footfall counters." }
+  - group: External & partner
+    items:
+      - { id: weather, name: Weather & events, sub: Provider data in S3 or ADLS, icon: cloud, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [shortcut], summary: "Forecasts and local events that drive demand, read in place." }
+      - { id: retailmedia, name: Retail media & ads, sub: Ad platform exports, icon: partner, mode: [batch], volume: 1-5 GB/day, interval: Daily, ingest: [pipeline], summary: "Campaign spend and impressions from ad platforms." }
+  - group: Industry standards
+    items:
+      - { id: gs1, name: GS1 product data, sub: GTIN, GLN, EPCIS, icon: tag, mode: [batch], volume: Small, interval: On change, ingest: [pipeline], summary: "Product and location identifiers that join suppliers, stores, and logistics." }
 
-platform:
-  eventstream: Stream POS receipts and clickstream into Fabric in seconds.
-  pipeline: Hourly ERP loads and nightly POS reconciliation.
-  mirroring: Keep order and inventory databases in sync in OneLake.
-  dataflow: Analyst-owned import and shaping of loyalty exports.
-  shortcut: Read weather and event data where the provider stores it.
-  eventhouse: Live sales and session data for the current trading day.
-  lakehouse: Medallion layers for sales, stock, and customer history.
-  warehouse: Star schema with store, article, calendar, and customer dimensions.
-  notebook: Sessionize clickstream and build demand features.
-  kql: Live basket and conversion metrics per store and channel.
-  datascience: Demand forecasts per article and store, and next-best-offer models.
-  semanticmodel: Sales, margin, and availability measures in Direct Lake.
-  powerbi: Category, store, and promotion performance.
-  rtdashboard: Trading-day cockpit for peak events like Black Friday.
-  activator: Alert store managers when a top seller is about to run out.
-  dataagent: Let category managers ask about sales and margin in plain language.
-  graphql: Serve recommendations and availability to the webshop.
+agents:
+  - id: a-category
+    name: Category manager agent
+    type: Data agent
+    summary: Answers sales, margin, and promotion questions in plain language on governed numbers.
+    stages: [[pos, erp, oms], [eventstream, mirroring, pipeline], [lakehouse, warehouse], [semanticmodel, ontology], [dataagent], [c-m365, c-mcs]]
+  - id: a-store
+    name: Store operations agent
+    type: Operations agent
+    summary: Watches live sales and stock per store and recommends a replenishment or a price action.
+    stages: [[pos, wms, shelf], [eventstream, mirroring], [eventhouse], [ontology], [opsagent], [c-teams, c-automate]]
 
 use_cases:
   - id: forecast
     name: Demand forecasting
+    area: Supply chain
     summary: Forecast demand per article and store, including weather and promotions.
-    path: [pos, erp, external, pipeline, shortcut, lakehouse, warehouse, notebook, datascience, semanticmodel, powerbi]
+    stages: [[pos, erp, weather], [pipeline, mirroring, shortcut], [lakehouse], [notebook, datascience], [semanticmodel, planning], [c-pbi]]
   - id: osa
     name: On-shelf availability
+    area: Stores
     summary: Combine live sales with stock to warn before a shelf runs empty.
-    path: [pos, wms, eventstream, mirroring, eventhouse, lakehouse, kql, activator, rtdashboard]
+    stages: [[pos, wms, shelf], [eventstream, mirroring], [eventhouse, lakehouse], [kql], [activator, rtdashboard], [c-teams]]
   - id: personalization
     name: Personalization
+    area: Digital
     summary: Use behavior and purchase history to recommend products online.
-    path: [clickstream, ecom, loyalty, eventstream, mirroring, dataflow, lakehouse, notebook, datascience, graphql]
-  - id: selfservice
-    name: Self-service sales insights
-    summary: Give category managers governed numbers and a way to ask questions.
-    path: [pos, ecom, erp, pipeline, mirroring, lakehouse, warehouse, semanticmodel, powerbi, dataagent]
+    stages: [[clickstream, ecomdb, loyalty], [eventstream, mirroring, shortcut], [lakehouse, cosmos], [notebook, datascience], [modelendpoint, graphql], [c-apps]]
+  - id: c360
+    name: Customer 360 & segments
+    area: Marketing
+    summary: One view of customer, channel, and value for targeted campaigns.
+    stages: [[loyalty, oms, pos, retailmedia], [shortcut, mirroring, pipeline], [lakehouse, warehouse], [mlv, dbt], [semanticmodel], [c-pbi, c-share]]
+  - id: voc
+    name: Voice of the customer
+    area: Customer service
+    summary: Classify reviews and chats by topic and sentiment, then link them to products.
+    stages: [[reviews, catalog], [copyjob], [lakehouse], [aifunctions], [semanticmodel], [c-pbi]]
+  - id: markdown
+    name: Price & markdown write-back
+    area: Merchandising
+    summary: Planners adjust markdowns in a report and the change lands in the pricing table.
+    stages: [[erp, pos], [mirroring, eventstream], [lakehouse, sqldb], [semanticmodel, udf], [c-writeback]]
+
+consumers_extra:
+  group: Industry apps
+  items:
+    - { id: c-storeapp, name: Store manager app, icon: app, wl: de, summary: Mobile app reads availability and tasks through GraphQL. }
+    - { id: c-supplier, name: Supplier collaboration, icon: share, wl: gov, summary: Share sell-through with suppliers through external data sharing. }
+
+notes:
+  eventstream: "Streams POS receipts, clickstream, and store IoT into Fabric in seconds."
+  mirroring: "Keeps order, warehouse, and cart databases in sync in OneLake."
+  shortcut: "Reads weather data where the provider stores it, and Dataverse through Link to Fabric."
+  eventhouse: "Live sales and session data for the current trading day."
+  warehouse: "Star schema with store, article, calendar, and customer dimensions."
+  datascience: "Demand forecasts per article and store, and next-best-offer models."
+  modelendpoint: "Serves recommendation scores to the webshop on request."
+  cosmos: "Low-latency serving of recommendations and product content to apps."
+  activator: "Alerts store managers in Teams when a top seller is about to run out."

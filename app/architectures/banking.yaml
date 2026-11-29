@@ -1,101 +1,90 @@
 id: banking
 name: Banking
-description: Bring core banking, payments, and customer data together for fraud detection, risk reporting, and customer 360.
+description: Bring core banking, payments, and customer data together for fraud monitoring, risk reporting, and advisor productivity.
 
 sources:
-  - group: Core & payments
-    tiles:
-      - id: core
-        name: Core banking
-        category: Core banking system on SQL Server or Oracle
-        summary: Accounts, balances, loans, and postings.
-        mode: [batch]
-        volume: 10-100 GB/day
-        interval: Near real time
-        ingest: [mirroring]
-      - id: payments
-        name: Card & payment events
-        category: Payment switch, Kafka topics
-        summary: Card authorizations, instant payments, and transfers as they happen.
-        mode: [stream]
-        volume: 500-20k events/sec
-        interval: Continuous
-        ingest: [eventstream]
-      - id: digital
-        name: Online & mobile banking
-        category: Digital channel logs
-        summary: Logins, device data, and session events from e-banking and the app.
-        mode: [stream]
-        volume: 1k-10k events/sec
-        interval: Continuous
-        ingest: [eventstream]
-  - group: Customer & risk
-    tiles:
-      - id: crm
-        name: CRM
-        category: CRM (e.g. Dynamics 365, Salesforce)
-        summary: Clients, advisors, interactions, and product holdings.
-        mode: [batch]
-        volume: 1-5 GB/day
-        interval: Hourly
-        ingest: [copyjob]
-      - id: kyc
-        name: KYC & AML case data
-        category: Compliance systems
-        summary: Customer due diligence, screening hits, and investigation cases.
-        mode: [batch]
-        volume: under 2 GB/day
-        interval: Daily
-        ingest: [pipeline]
-      - id: market
-        name: Market & reference data
-        category: Vendor feeds in cloud storage
-        summary: Prices, rates, ratings, and reference data from data vendors.
-        mode: [batch]
-        volume: 1-10 GB/day
-        interval: Daily
-        ingest: [shortcut]
-      - id: finance
-        name: General ledger
-        category: Finance system
-        summary: GL postings and cost allocation for regulatory and management reporting.
-        mode: [batch]
-        volume: 1-5 GB/day
-        interval: Daily
-        ingest: [pipeline]
+  - group: Structured
+    items:
+      - { id: core, name: Core banking, sub: Oracle or SQL Server, icon: bank, mode: [cdc], volume: 10-100 GB/day, interval: Near real time, ingest: [mirroring], summary: "Accounts, balances, loans, and postings." }
+      - { id: gl, name: General ledger, sub: Finance system, icon: table, mode: [batch], volume: 1-5 GB/day, interval: Daily, ingest: [pipeline], via: [gateway], summary: "GL postings and cost allocation for regulatory and management reporting." }
+      - { id: crm, name: CRM, sub: Dynamics 365 / Dataverse, icon: person, mode: [batch], volume: 1-5 GB/day, interval: Near real time, ingest: [shortcut], via: [dataverse], summary: "Clients, advisors, interactions, and product holdings through Link to Fabric." }
+      - { id: lending, name: Loan origination, sub: Azure SQL Database, icon: db, mode: [cdc], volume: under 2 GB/day, interval: Near real time, ingest: [mirroring], summary: "Applications, decisions, and collateral." }
+  - group: Semi-structured
+    items:
+      - { id: kyc, name: KYC & AML cases, sub: Compliance platform, icon: shield, mode: [batch], volume: under 2 GB/day, interval: Daily, ingest: [copyjob], summary: "Due diligence, screening hits, and investigation cases." }
+      - { id: apis, name: Open banking APIs, sub: JSON payloads, icon: api, mode: [batch], volume: under 1 GB/day, interval: Hourly, ingest: [pipeline], summary: "Account aggregation and partner API traffic." }
+  - group: Unstructured
+    items:
+      - { id: docs, name: Contracts & statements, sub: PDF documents, icon: doc, mode: [batch], volume: 1-10 GB/day, interval: Daily, ingest: [shortcut], summary: "Loan contracts and client documents stored in ADLS." }
+      - { id: calls, name: Advisor notes & calls, sub: Transcripts, icon: chat, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [copyjob], summary: "Meeting notes and call transcripts for advisor follow-ups." }
+  - group: Streaming & IoT
+    items:
+      - { id: payments, name: Card & payment events, sub: Payment switch on Kafka, icon: card, mode: [stream], volume: 500-20k events/sec, interval: Continuous, ingest: [eventstream], via: [kafka, eventhubs], summary: "Card authorizations, instant payments, and transfers as they happen." }
+      - { id: digital, name: Online & mobile banking, sub: Login and session events, icon: device, mode: [stream], volume: 1k-10k events/sec, interval: Continuous, ingest: [eventstream], via: [eventhubs], summary: "Logins, device data, and session events from e-banking and the app." }
+  - group: External & partner
+    items:
+      - { id: market, name: Market & reference data, sub: Vendor feeds in cloud storage, icon: chart, mode: [batch], volume: 1-10 GB/day, interval: Daily, ingest: [shortcut], summary: "Prices, rates, ratings, and reference data, one copy for all teams." }
+      - { id: bureau, name: Credit bureau, sub: Partner files, icon: partner, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [copyjob], summary: "Bureau scores and reports for credit decisions." }
+  - group: Industry standards
+    items:
+      - { id: iso20022, name: ISO 20022 messages, sub: pacs, camt, pain, icon: file, mode: [stream, batch], volume: 1-10 GB/day, interval: Continuous, ingest: [eventstream], summary: "Structured payment messages, parsed into tables for monitoring and reporting." }
 
-platform:
-  eventstream: Ingest card authorizations and digital channel events with sub-second latency.
-  mirroring: Replicate core banking tables into OneLake without load on batch windows.
-  copyjob: Incremental copy of CRM tables.
-  pipeline: Daily loads for compliance and finance systems, with controls and retries.
-  shortcut: Read vendor market data in place, one copy for all teams.
-  eventhouse: Hot store for transactions and sessions over the last weeks.
-  lakehouse: Medallion layers with full history for models and audit.
-  warehouse: Regulatory and risk data marts with T-SQL controls.
-  notebook: Build customer 360 and risk features with Spark.
-  kql: Velocity rules and anomaly scoring on live transactions.
-  datascience: Fraud, churn, and credit risk models with MLflow tracking.
-  semanticmodel: Risk, profitability, and customer measures in Direct Lake.
-  powerbi: Management, risk, and regulatory reporting.
-  rtdashboard: Fraud operations view with live alerts.
-  activator: Start a review or block flow when a transaction scores high risk.
-  dataagent: Let advisors ask questions about client portfolios in plain language.
+agents:
+  - id: a-advisor
+    name: Advisor agent
+    type: Data agent
+    summary: Lets advisors ask about a client portfolio and recent interactions in plain language.
+    stages: [[core, crm, calls], [mirroring, shortcut, copyjob], [lakehouse], [semanticmodel, ontology], [dataagent], [c-m365, c-mcs]]
+  - id: a-fraudops
+    name: Fraud operations agent
+    type: Operations agent
+    summary: Watches payment patterns and recommends a case for review when risk rises.
+    stages: [[payments, digital], [eventstream], [eventhouse], [ontology], [opsagent], [c-teams, c-automate]]
 
 use_cases:
   - id: fraud
-    name: Real-time fraud detection
-    summary: Score card and payment events in seconds and stop suspicious ones.
-    path: [payments, digital, core, eventstream, mirroring, eventhouse, lakehouse, kql, datascience, activator, rtdashboard]
+    name: Fraud monitoring
+    area: Risk
+    summary: Score card and payment events within seconds and flag suspicious ones for review.
+    stages: [[payments, digital, core], [eventstream, mirroring], [eventhouse, lakehouse], [kql, datascience], [modelendpoint, activator, rtdashboard], [c-teams]]
   - id: c360
-    name: Customer 360
+    name: Client 360
+    area: Wealth & retail
     summary: One view of client, products, interactions, and value for advisors.
-    path: [core, crm, digital, mirroring, copyjob, eventstream, lakehouse, notebook, semanticmodel, powerbi, dataagent]
+    stages: [[core, crm, lending], [mirroring, shortcut], [lakehouse], [notebook, mlv], [semanticmodel], [c-pbi]]
   - id: risk
     name: Risk & regulatory reporting
-    summary: Traceable figures from source to report, with lineage and labels.
-    path: [core, finance, market, mirroring, pipeline, shortcut, lakehouse, warehouse, semanticmodel, powerbi]
+    area: Finance
+    summary: Traceable figures from source to report, with lineage and sensitivity labels.
+    stages: [[core, gl, market], [mirroring, pipeline, shortcut], [lakehouse, warehouse], [dbt], [semanticmodel], [c-pbi, c-excel]]
   - id: aml
-    name: AML monitoring
-    summary: Combine transactions with KYC data to prioritize investigation cases.
-    path: [payments, core, kyc, eventstream, mirroring, pipeline, eventhouse, lakehouse, kql, datascience, powerbi]
+    name: AML network analysis
+    area: Compliance
+    summary: Combine transactions with KYC data and trace money flows across accounts.
+    stages: [[payments, core, kyc], [eventstream, mirroring, copyjob], [eventhouse, lakehouse], [graph, datascience], [semanticmodel], [c-pbi]]
+  - id: credit
+    name: Credit decisioning
+    area: Lending
+    summary: Score applications with bureau data and return the score to the loan app.
+    stages: [[lending, bureau, core], [mirroring, copyjob], [lakehouse], [datascience], [modelendpoint, udf], [c-apps]]
+  - id: docs
+    name: Document intelligence
+    area: Operations
+    summary: Extract key terms from contracts and statements into tables.
+    stages: [[docs], [shortcut], [lakehouse], [aifunctions], [warehouse], [c-pbi]]
+
+consumers_extra:
+  group: Industry apps
+  items:
+    - { id: c-regulator, name: Regulatory submissions, icon: file, wl: dw, summary: Reports exported from governed warehouse tables. }
+    - { id: c-case, name: Case management, icon: tool, wl: ext, summary: Review cases opened through Power Automate from Activator rules. }
+
+notes:
+  eventstream: "Card authorizations and digital events with sub-second latency."
+  mirroring: "Replicates core banking and loan tables into OneLake without load on batch windows."
+  eventhouse: "Hot store for transactions and sessions over the last weeks."
+  warehouse: "Regulatory and risk data marts with T-SQL controls."
+  graph: "Traverses account-to-account transfers to surface mule networks."
+  modelendpoint: "Returns a risk score to the calling app on request. Fabric flags and alerts; the payment switch keeps the block decision."
+  purview: "Sensitivity labels and DLP on client data, audit for regulators."
+  lineage: "Shows regulators how a reported figure was built."

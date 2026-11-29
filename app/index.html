@@ -6,52 +6,52 @@
   <title>Fabric Reference Architectures</title>
   <meta name="description" content="Interactive Microsoft Fabric reference architectures by industry.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 </head>
 <body>
+  <div class="sticky">
   <header class="topbar">
     <div class="brand">
       <span class="logo" aria-hidden="true"></span>
       <div>
         <h1>Fabric Reference Architectures</h1>
-        <p class="sub">Community prototype by industry</p>
+        <p class="sub">Community project · by industry</p>
       </div>
     </div>
     <div class="controls">
-      <label class="field">
-        <span>Industry</span>
-        <select id="scenario"></select>
+      <label class="industry">
+        <span class="sr">Industry</span>
+        <select id="industry"></select>
       </label>
       <div class="seg" role="group" aria-label="View">
         <button data-view="simple">Simplified</button>
         <button data-view="detailed">Detailed</button>
       </div>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button data-zoom="-1" aria-label="Zoom out">−</button>
+        <button data-zoom="0" aria-label="Fit to width">Fit</button>
+        <button data-zoom="1" aria-label="Zoom in">+</button>
+      </div>
       <button id="theme" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
     </div>
   </header>
 
-  <main>
-    <section class="intro">
-      <h2 id="title"></h2>
-      <p id="desc"></p>
-      <div class="usecases" id="usecases" role="group" aria-label="Use cases"></div>
-      <p class="uc-summary" id="uc-summary"></p>
-    </section>
+  <div class="pathbar" id="pathbar" aria-live="polite"></div>
+  </div>
 
-    <section class="diagram-wrap">
-      <div class="diagram" id="diagram">
-        <svg class="wires" id="wires" aria-hidden="true"></svg>
-      </div>
-      <div class="gov" id="gov"></div>
-    </section>
+  <div class="stage" id="stage">
+    <div class="sizer" id="sizer">
+      <div class="canvas" id="canvas"></div>
+    </div>
+  </div>
 
-    <p class="foot">
-      Unofficial community project. Volumes are illustrative ranges, not benchmarks.
-      Product names are trademarks of their owners.
-    </p>
-  </main>
+  <footer class="foot">
+    <div class="legend" id="legend"></div>
+    <p>Unofficial community project, not affiliated with Microsoft. Volumes are illustrative ranges. Features marked Preview can change.
+      Product names are trademarks of their owners. <a href="https://github.com/ShpendKe/fabric-reference-architecture">Source on GitHub</a></p>
+  </footer>
 
   <aside class="drawer" id="drawer" aria-hidden="true">
     <button class="icon-btn close" id="close" aria-label="Close details">✕</button>

@@ -1,29 +1,70 @@
 /* Fabric Reference Architectures: data-driven renderer.
-   Each industry is one YAML file in architectures/. Shared Fabric
-   building blocks live in components.yaml. */
+   platform.yaml holds the shared Fabric platform, teams, consumers, and cloud services.
+   architectures/<industry>.yaml holds sources, agents, use cases, and industry notes. */
 
-const WORKLOAD_COLOR = {
-  "Data Factory": "--w-datafactory",
-  "OneLake": "--w-onelake",
-  "Real-Time Intelligence": "--w-rti",
-  "Data Engineering": "--w-de",
-  "Data Warehouse": "--w-dw",
-  "Data Science": "--w-ds",
-  "Power BI": "--w-pbi",
-  "Databases": "--w-db",
+const CANVAS_W = 1760;
+
+/* Small line icons, 24x24 viewBox, stroke only */
+const ICONS = {
+  pipeline: '<path d="M3 7h6v4H3zM15 13h6v4h-6zM9 9h3v6h3"/>',
+  stream: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>',
+  device: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',
+  factory: '<path d="M3 21V10l6 4V10l6 4V5h6v16z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  mirror: '<path d="M12 3v18M8 7H4v10h4M16 7h4v10h-4"/>',
+  app: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
+  link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  flow: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 0 1 4 4v5.5"/>',
+  hub: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+  agent: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+  ontology: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M11 7l-5 9M13 7l5 9M7.5 18h9"/>',
+  graph: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8 7l8 1M7 8l1.5 7.5M16.5 10l-6 6"/>',
+  model: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  chart: '<path d="M3 20h18M6 16v-5M11 16V7M16 16v-8M21 16v-3"/>',
+  catalog: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  domain: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+  lineage: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.5 12H12l5-6M12 12l5 6"/>',
+  lake: '<path d="M2 15c3-2 5 2 8 0s5 2 8 0 3-1 4-1M2 19c3-2 5 2 8 0s5 2 8 0 3-1 4-1M12 3l4 6H8z"/>',
+  warehouse: '<path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/>',
+  brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+  function: '<path d="M14 4h-2a3 3 0 0 0-3 3v13M6 11h7M15 13l5 6M20 13l-5 6"/>',
+  api: '<path d="M4 12h4l2-5 4 10 2-5h4"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4M8.3 13l7.4 4"/>',
+  gauge: '<path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/>',
+  erp: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  tool: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 1-2-2z"/>',
+  check: '<path d="M4 12l5 5L20 6"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',
+  image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+  partner: '<path d="M3 12l4-4 5 3 5-3 4 4-9 7z"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.5"/>',
+  cart: '<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>',
+  cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5M16 4a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.4 2.2 4 5"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
 };
-const colorOf = (workload) => `var(${WORKLOAD_COLOR[workload] || "--w-x"})`;
+const icon = (name, cls = "") =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.app}</svg>`;
 
-const state = {
-  manifest: [],
-  lib: null,          // components.yaml
-  arch: null,         // current scenario
-  scenario: null,
-  view: "detailed",
-  uc: null,
-};
-
-const $ = (sel) => document.querySelector(sel);
+const state = { manifest: [], plat: null, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map() };
+const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 async function loadYaml(path) {
@@ -32,273 +73,353 @@ async function loadYaml(path) {
   return jsyaml.load(await res.text());
 }
 
-/* URL state */
+/* ---------- Index: every clickable thing by id ---------- */
+function buildIndex() {
+  const idx = new Map();
+  const add = (kind, item, extra = {}) => idx.set(item.id, { kind, item, ...extra });
+  const P = state.plat;
+  P.external_ingestion.forEach((g) => g.items.forEach((i) => add("ext", i, { group: g.group })));
+  Object.entries(P.platform).forEach(([sec, s]) => (s.items || []).forEach((i) => add("plat", i, { group: s.title, sec })));
+  P.teams.forEach((g) => g.items.forEach((i) => add("team", i, { group: g.group })));
+  P.consumers.forEach((g) => g.items.forEach((i) => add("cons", i, { group: g.group })));
+  if (state.arch.consumers_extra) state.arch.consumers_extra.items.forEach((i) => add("cons", i, { group: state.arch.consumers_extra.group }));
+  P.cloud.forEach((g) => g.items.forEach((i) => add("cloud", i, { group: g.group })));
+  state.arch.sources.forEach((g) => g.items.forEach((i) => add("source", i, { group: g.group })));
+  state.arch.agents.forEach((u) => add("uc", u, { agent: true }));
+  state.arch.use_cases.forEach((u) => add("uc", u));
+  state.index = idx;
+}
+const get = (id) => state.index.get(id);
+const wlColor = (wl) => state.plat.workloads[wl]?.color || "var(--pc)";
+const selected = () => (state.sel ? get(state.sel)?.item : null);
+
+/* ---------- URL state ---------- */
 function readParams() {
   const p = new URLSearchParams(location.search);
-  state.scenario = p.get("industry") || state.manifest[0].id;
+  state.industry = p.get("industry") || state.manifest[0].id;
   state.view = p.get("view") === "simple" ? "simple" : "detailed";
-  state.uc = p.get("uc");
-  const theme = p.get("theme");
-  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  state.sel = p.get("uc");
+  const t = p.get("theme");
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
 }
 function writeParams() {
   const p = new URLSearchParams();
-  p.set("industry", state.scenario);
+  p.set("industry", state.industry);
   p.set("view", state.view);
-  if (state.uc) p.set("uc", state.uc);
+  if (state.sel) p.set("uc", state.sel);
   const t = document.documentElement.dataset.theme;
   if (t) p.set("theme", t);
   history.replaceState(null, "", `?${p}`);
 }
 
-/* Lookups */
-const compById = (id) => state.lib.components.find((c) => c.id === id);
-const sourceById = (id) => {
-  for (const g of state.arch.sources) for (const t of g.tiles) if (t.id === id) return { ...t, group: g.group };
-  return null;
-};
-const activePath = () => {
-  const uc = state.arch.use_cases.find((u) => u.id === state.uc);
-  return uc ? new Set(uc.path) : null;
-};
+/* ---------- Building blocks ---------- */
+function tile(item, opts = {}) {
+  const color = opts.color || (item.wl ? wlColor(item.wl) : "var(--pc)");
+  const sub = opts.sub ?? item.sub;
+  const right = item.mode ? `<span class="modes">${item.mode.map((m) => `<i class="mode ${m}" title="${m}"></i>`).join("")}</span>` : "";
+  const pv = item.preview ? `<em class="pvt">Preview</em>` : "";
+  return `<button class="tile" data-id="${esc(item.id)}" style="--wc:${color}" title="${esc(item.name)}">
+    <span class="ic">${icon(item.icon)}</span>
+    <span class="tx"><span class="nm">${esc(item.name)}${item.preview ? '<i class="pvdot" title="Preview"></i>' : ""}</span>${sub || pv ? `<span class="sb">${pv}${esc(sub || "")}</span>` : ""}</span>${right}</button>`;
+}
+function groups(list, cols = "") {
+  return list.map((g) => `<div class="grp"><div class="grp-name">${esc(g.group)}</div>
+    <div class="tiles ${cols}">${g.items.map((i) => tile(i)).join("")}</div></div>`).join("");
+}
+function panel(cls, title, ic, body, hint = "") {
+  return `<section class="panel ${cls}"><div class="ph"><span class="badge-ic">${icon(ic)}</span><h2>${esc(title)}</h2>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}</div>${body}</section>`;
+}
 
-/* Rendering */
+function renderPlatform() {
+  const P = state.plat.platform;
+  const sec = (key, cls, cols = "auto") => `<div class="sec ${cls}"><h3>${esc(P[key].title)}</h3><p class="hint">${esc(P[key].hint)}</p>
+    <div class="tiles ${cols}">${P[key].items.map((i) => tile(i)).join("")}</div></div>`;
+  const f = P.foundation;
+  const found = `<div class="sec found"><h3>${esc(f.title)}</h3><p class="hint">${esc(f.hint)}</p>
+    <div class="found-row">
+      <div class="chips">${f.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div>
+      <div class="medallion">${f.medallion.map((m, i) => `${i ? '<span class="to">→</span>' : ""}<div class="medal ${m.name.toLowerCase()}"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></div>`).join("")}</div>
+    </div></div>`;
+  return `<section class="panel p-plat" id="p-plat">
+    <div class="plat-banner"><span class="logo"></span><strong>Microsoft Fabric</strong><span>One SaaS platform for data, analytics, and AI</span></div>
+    <div class="plat-grid">${sec("ingest", "ingest", "one")}${sec("agents", "agents")}${sec("iq", "iq")}${sec("governance", "gov")}${sec("engines", "eng")}${found}${sec("serve", "serve", "one")}</div>
+  </section>`;
+}
+
+function renderUseCases() {
+  const card = (u, agent) => `<button class="uc-card ${agent ? "agent" : ""} ${state.sel === u.id ? "on" : ""}" data-uc="${esc(u.id)}">
+    <span class="ar">${esc(agent ? u.type : u.area)}</span><span class="nm">${esc(u.name)}</span><span class="sm">${esc(u.summary)}</span></button>`;
+  const a = state.arch;
+  return panel("p-uc", "Agents & business use cases", "target",
+    `<div class="uc-wrap">
+      <div><div class="grp-name">Fabric agents</div><div class="uc-grid agents">${a.agents.map((u) => card(u, true)).join("")}</div></div>
+      <div><div class="grp-name">Use cases</div><div class="uc-grid">${a.use_cases.map((u) => card(u, false)).join("")}</div></div>
+    </div>`, "Select one to trace its path");
+}
+
 function render() {
-  const { arch, lib, view } = state;
-  $("#title").textContent = arch.name;
-  $("#desc").textContent = arch.description;
-  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === view));
-
-  // Use case chips
-  const chips = [`<button class="chip" data-uc="" aria-pressed="${!state.uc}">All components</button>`]
-    .concat(arch.use_cases.map((u) => `<button class="chip" data-uc="${esc(u.id)}" aria-pressed="${state.uc === u.id}">${esc(u.name)}</button>`));
-  $("#usecases").innerHTML = chips.join("");
-  const uc = arch.use_cases.find((u) => u.id === state.uc);
-  $("#uc-summary").textContent = uc ? uc.summary : "Pick a use case to trace its path through Fabric.";
-
-  // Columns
-  const used = Object.keys(arch.platform || {});
-  const html = [renderSources()];
-  for (const layer of lib.layers) {
-    const comps = lib.components.filter((c) => c.layer === layer.id && used.includes(c.id));
-    const tiles = comps.map((c) => componentTile(c)).join("");
-    const body = layer.id === "store"
-      ? `<div class="store-box"><span class="lbl">OneLake · Delta Parquet</span>${tiles}</div>`
-      : tiles;
-    html.push(`<div class="col ${layer.id}" data-layer="${layer.id}">
-      <div class="col-head"><h3>${esc(layer.name)}</h3><p>${esc(layer.hint)}</p></div>${body}</div>`);
-  }
-  const diagram = $("#diagram");
-  diagram.querySelectorAll(".col").forEach((n) => n.remove());
-  diagram.insertAdjacentHTML("beforeend", html.join(""));
-
-  // Governance band
-  $("#gov").innerHTML = `<span class="gov-label">Govern & operate</span>` +
-    lib.governance.map((g) => `<button class="tile" data-gov="${esc(g.id)}" style="--wc:var(--w-onelake)"><span class="name">${esc(g.name)}</span></button>`).join("");
-
+  const P = state.plat, A = state.arch;
+  const cons = A.consumers_extra ? P.consumers.concat([A.consumers_extra]) : P.consumers;
+  const html = [
+    `<div class="left">
+      ${panel("p-sources", "Sources", "db", groups(A.sources), A.name)}
+      ${panel("p-ext", "External ingestion", "plug", groups(P.external_ingestion), "Optional")}
+    </div>`,
+    renderUseCases(),
+    renderPlatform(),
+    panel("p-teams", "Teams", "users", groups(P.teams, "one")),
+    panel("p-cons", "Consumers", "share", groups(cons, "one"), "Every path keeps permissions"),
+    panel("p-cloud", "Azure & integrations", "cloud", `<div class="tiles three" style="gap:14px">${P.cloud.map((g) =>
+      `<div class="grp"><div class="grp-name">${esc(g.group)}</div><div class="tiles one">${g.items.map((i) => tile(i)).join("")}</div></div>`).join("")}</div>`),
+    `<svg class="wires" id="wires" aria-hidden="true"><defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wire)"/></marker>
+      <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--hot)"/></marker>
+    </defs><g id="wire-g"></g></svg>`,
+  ];
+  const canvas = $("#canvas");
+  canvas.className = `canvas ${state.view === "simple" ? "simple" : ""}`;
+  canvas.innerHTML = html.join("");
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  renderLegend();
   applyFocus();
-  requestAnimationFrame(drawWires);
+  fit();
   writeParams();
 }
 
-function renderSources() {
-  const groups = state.arch.sources.map((g) => {
-    if (state.view === "simple") {
-      const ids = g.tiles.map((t) => t.id).join(" ");
-      return `<button class="tile" data-group="${esc(g.group)}" data-ids="${esc(ids)}">
-        <span class="name">${esc(g.group)}</span>
-        <span class="meta">${g.tiles.map((t) => esc(t.name)).join(" · ")}</span></button>`;
-    }
-    return `<div class="group"><div class="group-name">${esc(g.group)}</div>${g.tiles.map(sourceTile).join("")}</div>`;
-  });
-  return `<div class="col sources" data-layer="sources">
-    <div class="col-head"><h3>Sources</h3><p>Systems this industry runs on</p></div>${groups.join("")}</div>`;
+function renderLegend() {
+  const w = state.plat.workloads;
+  const keys = ["df", "ol", "de", "dw", "rti", "ds", "db", "iq", "pbi"];
+  $("#legend").innerHTML = keys.map((k) => `<span><i style="background:${w[k].color}"></i>${esc(w[k].name)}</span>`).join("")
+    + `<span><i class="mode stream" style="border-radius:50%"></i>Stream</span><span><i class="mode batch" style="border-radius:50%"></i>Batch</span><span><i class="mode cdc" style="border-radius:50%"></i>CDC</span>`;
 }
 
-function sourceTile(t) {
-  const badges = (t.mode || []).map((m) => `<span class="badge ${m}">${m}</span>`).join("");
-  return `<button class="tile" data-source="${esc(t.id)}" data-ids="${esc(t.id)}">
-    <span class="name">${esc(t.name)}</span>
-    <span class="meta">${esc(t.category)}</span>
-    <span class="badges">${badges}<span class="badge">${esc(t.interval)}</span></span></button>`;
+/* ---------- Use case focus ---------- */
+function pathIds(u) {
+  const ids = new Set(u.stages.flat());
+  // Sources pull in their external ingestion helpers
+  u.stages[0].forEach((id) => (get(id)?.item.via || []).forEach((v) => ids.add(v)));
+  return ids;
 }
-
-function componentTile(c) {
-  const note = state.view === "detailed" ? `<span class="note">${esc(state.arch.platform[c.id])}</span>` : "";
-  return `<button class="tile" data-comp="${esc(c.id)}" data-ids="${esc(c.id)}" style="--wc:${colorOf(c.workload)}">
-    <span class="name">${esc(c.name)}</span>
-    <span class="meta">${esc(c.workload)}</span>${note}</button>`;
-}
-
 function applyFocus() {
-  const path = activePath();
-  const diagram = $("#diagram");
-  diagram.classList.toggle("focus", !!path);
-  diagram.querySelectorAll(".tile[data-ids]").forEach((el) => {
-    const on = path && el.dataset.ids.split(" ").some((id) => path.has(id));
-    el.classList.toggle("on", !!on);
-    el.classList.toggle("dim", !!path && !on);
-  });
+  const u = selected();
+  const canvas = $("#canvas");
+  canvas.classList.toggle("focus", !!u);
+  const ids = u ? pathIds(u) : null;
+  canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("on", !!ids && ids.has(el.dataset.id)));
+  canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
+  renderPathbar(u);
+}
+function renderPathbar(u) {
+  const bar = $("#pathbar");
+  if (!u) {
+    bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>`;
+    return;
+  }
+  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span>`);
+  bar.innerHTML = `<span class="uc-name">${esc(u.name)}:</span>${steps.join('<span class="arrow">→</span>')}<button class="clear" data-uc="">Clear</button>`;
 }
 
-/* Wires: sources to their ingest route, and the use case path between layers */
+/* ---------- Wires ---------- */
 function drawWires() {
-  const svg = $("#wires");
-  const box = $("#diagram").getBoundingClientRect();
-  if (getComputedStyle(svg).display === "none") return;
-  const path = activePath();
-  const anchor = (el, side) => {
+  const canvas = $("#canvas"), g = $("#wire-g");
+  if (!canvas || !g) return;
+  const scale = currentScale();
+  const cr = canvas.getBoundingClientRect();
+  const R = (el) => {
     const r = el.getBoundingClientRect();
-    return { x: (side === "r" ? r.right : r.left) - box.left, y: r.top + r.height / 2 - box.top };
+    return { x: (r.left - cr.left) / scale, y: (r.top - cr.top) / scale, w: r.width / scale, h: r.height / scale };
   };
-  const curve = (a, b) => {
-    const dx = Math.max(18, (b.x - a.x) / 2);
-    return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`;
-  };
-  const tileFor = (id) => $(`#diagram .tile[data-comp="${id}"]`);
   const out = [];
+  const line = (x1, y1, x2, y2, both = false) =>
+    out.push(`<path class="flow" d="M${x1},${y1} L${x2},${y2}" marker-end="url(#arr)" ${both ? 'marker-start="url(#arr)"' : ""}/>`);
 
-  // Source to ingest
-  $("#diagram").querySelectorAll(".col.sources .tile").forEach((el) => {
-    const ids = el.dataset.ids.split(" ");
-    const targets = new Set(ids.flatMap((id) => sourceById(id)?.ingest || []));
-    for (const t of targets) {
-      const to = tileFor(t);
-      if (!to) continue;
-      const hot = path && ids.some((id) => path.has(id)) && path.has(t);
-      out.push(`<path class="${hot ? "hot" : ""}" d="${curve(anchor(el, "r"), anchor(to, "l"))}"/>`);
-    }
-  });
+  // Panel-level flow arrows
+  const src = R($(".p-sources")), ext = R($(".p-ext")), plat = R($("#p-plat")), uc = R($(".p-uc")),
+    teams = R($(".p-teams")), cons = R($(".p-cons")), cloud = R($(".p-cloud"));
+  const ySrc = Math.min(src.y + src.h / 2, plat.y + plat.h - 40);
+  line(src.x + src.w + 2, ySrc, plat.x - 4, ySrc);
+  const yExt = Math.max(Math.min(ext.y + ext.h / 2, plat.y + plat.h - 30), plat.y + 30);
+  if (ext.y < plat.y + plat.h) line(ext.x + ext.w + 2, yExt, plat.x - 4, yExt);
+  line(uc.x + uc.w * 0.35, uc.y + uc.h + 3, uc.x + uc.w * 0.35, plat.y - 4, true);
+  const yT = teams.y + teams.h / 2;
+  line(plat.x + plat.w + 2, yT, teams.x - 4, yT);
+  line(teams.x + teams.w + 2, yT, cons.x - 4, yT);
+  line(plat.x + plat.w * 0.5, plat.y + plat.h + 3, plat.x + plat.w * 0.5, cloud.y - 4, true);
 
-  // Layer to layer, only for the selected use case
-  if (path) {
-    const layers = state.lib.layers.map((l) => [...$("#diagram").querySelectorAll(`.col.${l.id} .tile[data-comp]`)].filter((el) => path.has(el.dataset.comp)));
-    for (let i = 0; i < layers.length - 1; i++) {
-      for (const a of layers[i]) for (const b of layers[i + 1]) {
-        out.push(`<path class="hot" d="${curve(anchor(a, "r"), anchor(b, "l"))}"/>`);
+  // Use case path
+  const u = selected();
+  if (u) {
+    const el = (id) => canvas.querySelector(`.tile[data-id="${CSS.escape(id)}"]`);
+    const link = (a, b) => {
+      const A = R(a), B = R(b);
+      const ac = { x: A.x + A.w / 2, y: A.y + A.h / 2 }, bc = { x: B.x + B.w / 2, y: B.y + B.h / 2 };
+      const dx = bc.x - ac.x, dy = bc.y - ac.y;
+      let p1, p2, c1, c2;
+      if (Math.abs(dx) > Math.abs(dy) * 0.5 && Math.abs(dx) > 40) {
+        const s = Math.sign(dx);
+        p1 = { x: s > 0 ? A.x + A.w : A.x, y: ac.y }; p2 = { x: s > 0 ? B.x : B.x + B.w, y: bc.y };
+        const k = Math.max(30, Math.abs(p2.x - p1.x) / 2) * s;
+        c1 = { x: p1.x + k, y: p1.y }; c2 = { x: p2.x - k, y: p2.y };
+      } else {
+        const s = Math.sign(dy) || 1;
+        p1 = { x: ac.x, y: s > 0 ? A.y + A.h : A.y }; p2 = { x: bc.x, y: s > 0 ? B.y : B.y + B.h };
+        const k = Math.max(20, Math.abs(p2.y - p1.y) / 2) * s;
+        c1 = { x: p1.x, y: p1.y + k }; c2 = { x: p2.x, y: p2.y - k };
+      }
+      out.push(`<path class="hot" d="M${p1.x},${p1.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}" marker-end="url(#arrh)"/>`);
+    };
+    for (let i = 0; i < u.stages.length - 1; i++) {
+      for (const a of u.stages[i]) {
+        const ea = el(a), ai = get(a);
+        if (!ea) continue;
+        for (const b of u.stages[i + 1]) {
+          const eb = el(b);
+          if (!eb) continue;
+          // A source only connects to the ingest items it really uses, through its helpers
+          if (ai?.kind === "source" && get(b)?.kind === "plat") {
+            if (!(ai.item.ingest || []).includes(b)) continue;
+            const via = (ai.item.via || []).map(el).filter(Boolean);
+            if (via.length) { via.forEach((v) => { link(ea, v); link(v, eb); }); continue; }
+          }
+          link(ea, eb);
+        }
       }
     }
   }
-  // Draw cold wires first so hot ones sit on top
-  out.sort((a, b) => a.includes("hot") - b.includes("hot"));
-  svg.innerHTML = out.join("");
+  g.innerHTML = out.join("");
 }
 
-/* Drawer */
+/* ---------- Zoom and fit ---------- */
+function currentScale() {
+  const avail = $("#stage").clientWidth - 40;
+  const fitScale = Math.min(1, avail / CANVAS_W);
+  return Math.max(0.3, Math.min(1.6, fitScale * Math.pow(1.2, state.zoom)));
+}
+function fit() {
+  const canvas = $("#canvas"), sizer = $("#sizer");
+  const s = currentScale();
+  canvas.style.transform = `scale(${s})`;
+  sizer.style.width = `${CANVAS_W * s}px`;
+  sizer.style.height = `${canvas.offsetHeight * s}px`;
+  requestAnimationFrame(drawWires);
+}
+
+/* ---------- Drawer ---------- */
 function openDrawer(html, color) {
   const d = $("#drawer");
   $("#drawer-body").innerHTML = html;
   d.style.setProperty("--wc", color || "var(--muted)");
   d.classList.add("open");
   d.setAttribute("aria-hidden", "false");
-  $("#close").focus();
+  $("#close").focus({ preventScroll: true });
 }
 function closeDrawer() {
-  const d = $("#drawer");
-  d.classList.remove("open");
-  d.setAttribute("aria-hidden", "true");
+  $("#drawer").classList.remove("open");
+  $("#drawer").setAttribute("aria-hidden", "true");
 }
-const usedIn = (id) => state.arch.use_cases.filter((u) => u.path.includes(id));
-const ucLinks = (id) => {
-  const list = usedIn(id);
-  return list.length ? `<h4>Use cases</h4><div class="links">${list.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : "";
-};
+const usedIn = (id) => state.arch.agents.concat(state.arch.use_cases).filter((u) => pathIds(u).has(id));
+const linkBtns = (ids) => ids.map((id) => `<button data-open="${esc(id)}">${esc(get(id)?.item.name || id)}</button>`).join("");
 
-function showSource(id) {
-  const t = sourceById(id);
-  const ingest = (t.ingest || []).map((c) => `<button data-comp="${esc(c)}">${esc(compById(c)?.name || c)}</button>`).join("");
-  openDrawer(`<span class="kicker">Source · ${esc(t.group)}</span>
-    <h3>${esc(t.name)}</h3>
-    <p>${esc(t.summary)}</p>
-    <h4>Data out</h4>
-    <dl><dt>Type</dt><dd>${esc(t.category)}</dd>
-      <dt>Mode</dt><dd>${esc((t.mode || []).join(", "))}</dd>
-      <dt>Volume</dt><dd>${esc(t.volume)}</dd>
-      <dt>Interval</dt><dd>${esc(t.interval)}</dd></dl>
-    <h4>Lands in Fabric via</h4><div class="links">${ingest}</div>
-    ${ucLinks(id)}`);
+function showItem(id) {
+  const e = get(id);
+  if (!e) return;
+  const it = e.item;
+  const ucs = usedIn(id);
+  const ucHtml = ucs.length ? `<h4>In these ${esc(state.arch.name.toLowerCase())} paths</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : "";
+  const learn = it.learn ? `<h4>Learn more</h4><p><a href="${esc(it.learn)}" target="_blank" rel="noopener">Microsoft Learn ↗</a></p>` : "";
+  const pv = it.preview ? ` <span class="pv">Preview</span>` : "";
+  if (e.kind === "source") {
+    openDrawer(`<span class="kicker">Source · ${esc(e.group)}</span><h3>${esc(it.name)}</h3><p>${esc(it.summary)}</p>
+      <h4>Data out</h4><dl><dt>System</dt><dd>${esc(it.sub)}</dd><dt>Mode</dt><dd>${esc((it.mode || []).join(", "))}</dd>
+      <dt>Volume</dt><dd>${esc(it.volume)}</dd><dt>Interval</dt><dd>${esc(it.interval)}</dd></dl>
+      <h4>Lands in Fabric via</h4><div class="links">${linkBtns(it.ingest || [])}</div>
+      ${it.via ? `<h4>Helped by</h4><div class="links">${linkBtns(it.via)}</div>` : ""}${ucHtml}`, "var(--p-sources)");
+    return;
+  }
+  const note = state.arch.notes?.[id];
+  const wl = it.wl ? state.plat.workloads[it.wl]?.name : "";
+  openDrawer(`<span class="kicker">${esc(wl || e.group)}</span><h3>${esc(it.name)}${pv}</h3>
+    ${it.summary ? `<p>${esc(it.summary)}</p>` : ""}
+    ${note ? `<h4>In ${esc(state.arch.name.toLowerCase())}</h4><p>${esc(note)}</p>` : ""}
+    ${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
 }
-
-function showComponent(id) {
-  const c = compById(id);
-  openDrawer(`<span class="kicker">${esc(c.workload)}</span>
-    <h3>${esc(c.name)}</h3>
-    <p>${esc(c.summary)}</p>
-    <h4>In ${esc(state.arch.name.toLowerCase())}</h4>
-    <p>${esc(state.arch.platform[id])}</p>
-    ${ucLinks(id)}
-    <h4>Learn more</h4>
-    <p><a href="${esc(c.learn)}" target="_blank" rel="noopener">Microsoft Learn ↗</a></p>`, colorOf(c.workload));
-}
-
-function showGov(id) {
-  const g = state.lib.governance.find((x) => x.id === id);
-  openDrawer(`<span class="kicker">Govern & operate</span>
-    <h3>${esc(g.name)}</h3><p>${esc(g.summary)}</p>
-    <h4>Learn more</h4>
-    <p><a href="${esc(g.learn)}" target="_blank" rel="noopener">Microsoft Learn ↗</a></p>`, "var(--w-onelake)");
+function showUseCase(id) {
+  const u = get(id)?.item;
+  if (!u) return;
+  const steps = u.stages.map((s) => `<li>${s.map((x) => `<button data-open="${esc(x)}" class="lnk">${esc(get(x)?.item.name || x)}</button>`).join("")}</li>`).join("");
+  openDrawer(`<span class="kicker">${esc(u.type || u.area)}</span><h3>${esc(u.name)}</h3><p>${esc(u.summary)}</p>
+    <h4>Path through Fabric</h4><ol>${steps}</ol>`, "var(--p-uc)");
 }
 
-/* Events */
-function selectUseCase(id) {
-  state.uc = id || null;
-  render();
+/* ---------- Events ---------- */
+function select(id) {
+  state.sel = id || null;
+  applyFocus();
+  drawWires();
+  writeParams();
 }
-
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("button");
+  const b = e.target.closest("button, .tile");
   if (!b) return;
   if (b.dataset.view) { state.view = b.dataset.view; render(); return; }
+  if (b.dataset.zoom !== undefined) {
+    const z = Number(b.dataset.zoom);
+    state.zoom = z === 0 ? 0 : state.zoom + z;
+    fit();
+    return;
+  }
   if (b.id === "theme") {
-    const dark = document.documentElement.dataset.theme
-      ? document.documentElement.dataset.theme === "dark"
-      : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
     writeParams();
     return;
   }
   if (b.id === "close") { closeDrawer(); return; }
-  if ("uc" in b.dataset) { selectUseCase(b.dataset.uc); return; }
-  if (b.dataset.source) return showSource(b.dataset.source);
-  if (b.dataset.comp) return showComponent(b.dataset.comp);
-  if (b.dataset.gov) return showGov(b.dataset.gov);
-  if (b.dataset.group) {
-    // Simplified view: a group click switches to detailed to show its systems
-    state.view = "detailed";
-    render();
+  if ("uc" in b.dataset) {
+    const id = b.dataset.uc;
+    const inDrawer = !!b.closest(".drawer");
+    select(id === state.sel && !inDrawer ? null : id);
+    if (id && b.classList.contains("uc-card")) showUseCase(id);
+    if (!id) closeDrawer();
+    return;
   }
+  if (b.dataset.open) { showItem(b.dataset.open); return; }
+  if (b.dataset.id) showItem(b.dataset.id);
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
-window.addEventListener("resize", () => requestAnimationFrame(drawWires));
-
-$("#scenario").addEventListener("change", async (e) => {
-  state.scenario = e.target.value;
-  state.uc = null;
-  await loadScenario();
+window.addEventListener("resize", () => requestAnimationFrame(fit));
+$("#industry").addEventListener("change", async (e) => {
+  state.industry = e.target.value;
+  state.sel = null;
+  await loadIndustry();
 });
 
-async function loadScenario() {
-  state.arch = await loadYaml(`architectures/${state.scenario}.yaml`);
-  if (state.uc && !state.arch.use_cases.some((u) => u.id === state.uc)) state.uc = null;
+async function loadIndustry() {
+  state.arch = await loadYaml(`architectures/${state.industry}.yaml`);
+  buildIndex();
+  if (state.sel && !get(state.sel)) state.sel = null;
   closeDrawer();
   render();
 }
 
 async function init() {
   try {
-    const [manifest, lib] = await Promise.all([
+    const [manifest, plat] = await Promise.all([
       fetch("architectures/manifest.json", { cache: "no-store" }).then((r) => r.json()),
-      loadYaml("components.yaml"),
+      loadYaml("platform.yaml"),
     ]);
     state.manifest = manifest;
-    state.lib = lib;
+    state.plat = plat;
     readParams();
-    if (!manifest.some((m) => m.id === state.scenario)) state.scenario = manifest[0].id;
-    $("#scenario").innerHTML = manifest.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
-    $("#scenario").value = state.scenario;
-    await loadScenario();
+    if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
+    $("#industry").innerHTML = manifest.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+    $("#industry").value = state.industry;
+    await loadIndustry();
+    if (document.fonts) document.fonts.ready.then(fit);
   } catch (err) {
-    $("#diagram").innerHTML = `<p>Could not load data: ${esc(err.message)}. Serve this folder over HTTP, not file://.</p>`;
+    $("#canvas").innerHTML = `<p style="padding:20px">Could not load data: ${esc(err.message)}. Serve this folder over HTTP, not file://.</p>`;
+    console.error(err);
   }
 }
 init();

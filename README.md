@@ -27,13 +27,29 @@ Then open <http://localhost:3310>.
 
 Example: `?industry=banking&view=simple&uc=fraud&theme=dark`
 
+## Layout
+
+The page follows the shape of an interactive reference architecture poster:
+
+- **Sources** by data type (structured, semi-structured, unstructured, streaming and IoT, external, industry standards), with **External ingestion** helpers below them
+- **Agents & business use cases** across the top
+- **Microsoft Fabric** in the center: Ingest, Agents & AI, Fabric IQ, Govern & secure, Store & process, OneLake (open formats and medallion layers), and Serve
+- **Teams** and **Consumers** on the right
+- **Azure & integrations** at the bottom
+
+Select a use case or agent to highlight its path and draw the flow from source to consumer.
+
 ## Add an industry
 
 1. Copy `app/architectures/retail.yaml` to a new file and change the `id`.
-2. Fill in `sources` (systems, data out, and which Fabric item ingests them), `platform` (one line per Fabric item you use, explained for this industry), and `use_cases` (each with a `path` of source and component ids).
+2. Fill in:
+   - `sources`: groups of systems with `mode`, `volume`, `interval`, `ingest` (Fabric ingest item ids), and optional `via` (external ingestion ids)
+   - `agents` and `use_cases`: each has `stages`, a list of steps where every step is a list of ids
+   - `consumers_extra`: optional industry-specific consumers
+   - `notes`: one line per Fabric item that explains its role in this industry
 3. Add the file to `app/architectures/manifest.json`.
 
-Shared Fabric items, layers, and Microsoft Learn links live in `app/components.yaml`. Only items listed under `platform` are shown for an industry.
+Shared Fabric items, teams, consumers, and Azure services live in `app/platform.yaml`. Every item links to Microsoft Learn. Items with `preview: true` are documented as preview on Microsoft Learn.
 
 ## Structure
 
@@ -41,8 +57,8 @@ Shared Fabric items, layers, and Microsoft Learn links live in `app/components.y
 app/
   index.html          page shell
   styles.css          layout, light and dark tokens
-  app.js              renderer: columns, wires, use case focus, detail drawer
-  components.yaml     Fabric items, layers, governance
+  app.js              renderer: panels, icons, wires, use case paths, zoom, drawer
+  platform.yaml       Fabric platform, external ingestion, teams, consumers, Azure services
   architectures/      one YAML per industry + manifest.json
 ```
 

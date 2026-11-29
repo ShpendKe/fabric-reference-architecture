@@ -1,101 +1,91 @@
 id: manufacturing
 name: Manufacturing
-description: Connect shop floor telemetry with ERP and quality data to cut downtime, scrap, and energy cost.
+description: Connect shop-floor telemetry with ERP, MES, and quality data to cut unplanned downtime, scrap, and energy cost.
 
 sources:
-  - group: Shop floor (OT)
-    tiles:
-      - id: iot
-        name: Sensors & PLCs
-        category: Industrial IoT via OPC UA / MQTT gateway
-        summary: Vibration, temperature, pressure, and cycle signals from machines, sent through Azure IoT Hub or Azure IoT Operations.
-        mode: [stream]
-        volume: 5k-100k events/sec
-        interval: Continuous
-        ingest: [eventstream]
-      - id: historian
-        name: Process historian
-        category: Time-series historian (e.g. AVEVA PI)
-        summary: Years of tag history used to train models and compare batches.
-        mode: [batch]
-        volume: 10-200 GB/day
-        interval: Hourly
-        ingest: [pipeline]
-      - id: mes
-        name: MES
-        category: Manufacturing execution system
-        summary: Work orders, batch genealogy, OEE states, and downtime reasons.
-        mode: [batch]
-        volume: 1-5 GB/day
-        interval: Near real time
-        ingest: [mirroring]
-  - group: Enterprise (IT)
-    tiles:
-      - id: erp
-        name: ERP
-        category: ERP (e.g. SAP S/4HANA)
-        summary: Materials, BOMs, production orders, cost centers, and maintenance notifications.
-        mode: [batch]
-        volume: 2-20 GB/day
-        interval: Hourly
-        ingest: [pipeline]
-      - id: qms
-        name: Quality (QMS / LIMS)
-        category: Quality and lab systems
-        summary: Inspection results, nonconformances, and lab measurements per batch.
-        mode: [batch]
-        volume: under 1 GB/day
-        interval: Daily
-        ingest: [copyjob]
-      - id: energy
-        name: Energy meters
-        category: Building and utility metering
-        summary: Electricity, gas, and compressed air per line, for energy per unit.
-        mode: [stream]
-        volume: 100-1k events/sec
-        interval: Continuous
-        ingest: [eventstream]
-      - id: supplier
-        name: Supplier files in ADLS
-        category: Partner data in Azure Data Lake Storage
-        summary: Delivery forecasts and certificates of analysis that partners drop into storage.
-        mode: [batch]
-        volume: under 1 GB/day
-        interval: Daily
-        ingest: [shortcut]
+  - group: Structured
+    items:
+      - { id: erp, name: ERP, sub: "SAP S/4HANA, Dynamics 365", icon: erp, mode: [cdc, batch], volume: 2-20 GB/day, interval: Near real time, ingest: [mirroring, openmirroring], via: [openmirrorpartners], summary: "Materials, BOMs, production orders, cost centers, and maintenance notifications. SAP lands through SAP mirroring or an open mirroring partner." }
+      - { id: mes, name: MES database, sub: SQL Server or Oracle, icon: db, mode: [cdc], volume: 1-5 GB/day, interval: Near real time, ingest: [mirroring], summary: "Work orders, batch genealogy, OEE states, and downtime reasons." }
+      - { id: cmms, name: Maintenance (CMMS), sub: Work orders and assets, icon: tool, mode: [batch], volume: under 1 GB/day, interval: Hourly, ingest: [copyjob], via: [gateway], summary: "Asset hierarchy, failure codes, and maintenance history." }
+      - { id: plm, name: PLM, sub: Product and recipe data, icon: layers, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [pipeline], summary: "Specifications, recipes, and engineering changes." }
+  - group: Semi-structured
+    items:
+      - { id: qms, name: Quality & LIMS, sub: Inspection and lab results, icon: check, mode: [batch], volume: under 1 GB/day, interval: Hourly, ingest: [copyjob], summary: "Inspection results, nonconformances, and lab measurements as JSON or CSV exports." }
+      - { id: logs, name: Machine logs & alarms, sub: PLC and SCADA events, icon: file, mode: [stream], volume: 100-2k events/sec, interval: Continuous, ingest: [eventstream], via: [aio], summary: "Alarm and event logs from SCADA and line controllers." }
+  - group: Unstructured
+    items:
+      - { id: docs, name: Manuals & SOPs, sub: PDF and Word documents, icon: doc, mode: [batch], volume: under 1 GB/day, interval: On change, ingest: [shortcut, copyjob], summary: "Operating procedures and maintenance manuals, referenced from ADLS through shortcuts or copied from SharePoint." }
+      - { id: images, name: Vision inspection images, sub: Camera stations, icon: image, mode: [batch], volume: 10-100 GB/day, interval: Hourly, ingest: [shortcut], summary: "Defect images stored in ADLS and referenced through shortcuts." }
+  - group: Streaming & IoT
+    items:
+      - { id: sensors, name: Sensors & PLCs, sub: OPC UA and MQTT, icon: device, mode: [stream], volume: 5k-100k events/sec, interval: Continuous, ingest: [eventstream], via: [aio, iothub], summary: "Vibration, temperature, pressure, and cycle signals from machines." }
+      - { id: energy, name: Energy meters, sub: Electricity, gas, air, icon: gauge, mode: [stream], volume: 100-1k events/sec, interval: Continuous, ingest: [eventstream], via: [eventgrid], summary: "Consumption per line and utility, sent over MQTT." }
+      - { id: historian, name: Process historian, sub: Time-series archive, icon: clock, mode: [batch], volume: 10-200 GB/day, interval: Hourly, ingest: [pipeline], via: [gateway], summary: "Years of tag history for model training and batch comparison." }
+  - group: External & partner
+    items:
+      - { id: supplier, name: Supplier data, sub: Forecasts and certificates, icon: partner, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [shortcut], summary: "Delivery forecasts and certificates of analysis that partners drop into storage." }
+      - { id: fieldsvc, name: Field service, sub: Dynamics 365 / Dataverse, icon: app, mode: [batch], volume: under 1 GB/day, interval: Near real time, ingest: [shortcut], via: [dataverse], summary: "Service cases and installed base from Dataverse through Link to Fabric." }
+  - group: Industry standards
+    items:
+      - { id: isa95, name: ISA-95 / OPC UA models, sub: Equipment hierarchy, icon: ontology, mode: [batch], volume: Small, interval: On change, ingest: [pipeline], summary: "Site, area, line, and equipment hierarchy used to shape the ontology." }
 
-platform:
-  eventstream: Route machine and meter telemetry, filter noise, and fan out to Eventhouse and Lakehouse.
-  pipeline: Nightly and hourly loads from ERP and historian into the bronze layer.
-  copyjob: Incremental copy of quality results without building a pipeline.
-  mirroring: Keep MES tables in sync in OneLake without custom CDC.
-  shortcut: Read supplier files in place, no copy.
-  eventhouse: Hot store for the last 30-90 days of telemetry, queried in seconds.
-  lakehouse: Bronze, silver, and gold for history, genealogy, and features.
-  warehouse: Conformed plant, line, product, and shift dimensions for finance and ops.
-  notebook: Cleanse tags, join telemetry to batches, and build OEE facts.
-  kql: Rolling aggregates, anomaly detection, and downtime windows in KQL.
-  datascience: Remaining useful life and quality prediction models.
-  semanticmodel: OEE, scrap, and energy measures in Direct Lake.
-  powerbi: Plant performance and cost reports for managers.
-  rtdashboard: Live line status for operators and shift leads.
-  activator: Alert maintenance in Teams when vibration crosses a learned threshold.
-  dataagent: Ask "Why did line 3 lose OEE last night?" in natural language.
+agents:
+  - id: a-line
+    name: Line performance agent
+    type: Data agent
+    summary: Answers questions like "Why did line 3 lose OEE last night?" with governed numbers.
+    stages: [[mes, erp], [mirroring], [lakehouse, warehouse], [semanticmodel, ontology], [dataagent], [c-m365, c-mcs]]
+  - id: a-asset
+    name: Asset health agent
+    type: Operations agent
+    summary: Watches live telemetry against asset rules and recommends a maintenance action in Teams.
+    stages: [[sensors], [eventstream], [eventhouse], [ontology, dtb], [opsagent], [c-teams, c-automate]]
 
 use_cases:
   - id: pdm
     name: Predictive maintenance
-    summary: Spot failing equipment early from telemetry patterns and create a work order before the breakdown.
-    path: [iot, historian, erp, eventstream, pipeline, eventhouse, lakehouse, kql, datascience, activator, rtdashboard]
+    area: Maintenance
+    summary: Spot failing equipment early and create a work order before the breakdown.
+    stages: [[sensors, historian, cmms], [eventstream, pipeline, copyjob], [eventhouse, lakehouse], [kql, datascience], [activator, modelendpoint], [c-teams, c-automate]]
   - id: oee
-    name: OEE & downtime analytics
-    summary: One view of availability, performance, and quality per line and shift.
-    path: [mes, erp, mirroring, pipeline, lakehouse, warehouse, notebook, semanticmodel, powerbi, dataagent]
+    name: OEE & downtime
+    area: Operations
+    summary: Availability, performance, and quality per line and shift.
+    stages: [[mes, erp], [mirroring, openmirroring], [lakehouse, warehouse], [mlv, dbt], [semanticmodel], [directlake], [c-pbi]]
   - id: quality
     name: Quality prediction
+    area: Quality
     summary: Predict scrap from process parameters and supplier material quality.
-    path: [historian, qms, supplier, pipeline, copyjob, shortcut, lakehouse, notebook, datascience, semanticmodel, powerbi]
+    stages: [[historian, qms, supplier, images], [pipeline, copyjob, shortcut], [lakehouse], [notebook, datascience, aifunctions], [semanticmodel], [c-pbi]]
   - id: energy
     name: Energy per unit
+    area: Sustainability
     summary: Link energy use to produced units to find waste and shift load.
-    path: [energy, mes, eventstream, mirroring, eventhouse, lakehouse, kql, semanticmodel, powerbi, activator]
+    stages: [[energy, mes], [eventstream, mirroring], [eventhouse, lakehouse], [kql], [rtdashboard, activator], [c-teams]]
+  - id: genealogy
+    name: Batch genealogy & recall
+    area: Quality
+    summary: Trace a defective batch from raw material to customer shipment in seconds.
+    stages: [[erp, mes, qms], [mirroring, copyjob], [lakehouse], [ontology, graph], [dataagent], [c-m365]]
+  - id: copilot-sop
+    name: Maintenance copilot
+    area: Maintenance
+    summary: Technicians ask about a fault code and get the matching SOP section and asset history.
+    stages: [[docs, cmms], [shortcut, copyjob], [lakehouse, cosmos], [aifunctions], [dataagent], [c-mcs]]
+
+consumers_extra:
+  group: Industry apps
+  items:
+    - { id: c-mes-ops, name: Shift handover cockpit, icon: chart, wl: rti, summary: Real-Time Dashboard for operators and shift leads. }
+    - { id: c-cmms-wo, name: CMMS work orders, icon: tool, wl: ext, summary: Work orders created through Power Automate from Activator rules. }
+
+notes:
+  mirroring: "MES tables (SQL Server) and SAP data stay in sync without custom CDC jobs."
+  eventstream: "Machine and meter telemetry, filtered and routed to Eventhouse and Lakehouse."
+  eventhouse: "Hot store for 30 to 90 days of telemetry, queried in seconds."
+  lakehouse: "Medallion history for genealogy, features, and quality analytics."
+  ontology: "Models Site, Line, Machine, Batch, and Work order so agents speak plant language."
+  dtb: "Maps sensors to equipment for an asset-level view of the plant."
+  activator: "Opens a CMMS work order when vibration crosses a learned threshold."
+  datascience: "Remaining useful life and scrap prediction models."

@@ -1,0 +1,178 @@
+# Shared building blocks for every industry.
+# Industries reference these ids in their use case paths.
+# Every item was checked against Microsoft Learn. preview: true marks features documented as preview.
+
+workloads:
+  df:   { name: Data Factory, color: "#2f6fdb" }
+  ol:   { name: OneLake, color: "#0f8f7e" }
+  rti:  { name: Real-Time Intelligence, color: "#b4489c" }
+  de:   { name: Data Engineering, color: "#2e8b3a" }
+  dw:   { name: Data Warehouse, color: "#6a5acd" }
+  ds:   { name: Data Science, color: "#d06b1f" }
+  pbi:  { name: Power BI, color: "#c99a06" }
+  db:   { name: Databases, color: "#3a7ca5" }
+  iq:   { name: Fabric IQ, color: "#8a4fd8" }
+  gov:  { name: Governance, color: "#0f8f7e" }
+  az:   { name: Azure, color: "#0078d4" }
+  m365: { name: Microsoft 365, color: "#c8501e" }
+  ext:  { name: Partner, color: "#6b7785" }
+
+# External ingestion, shown below Sources
+external_ingestion:
+  - group: Azure services
+    items:
+      - { id: adf, name: Azure Data Factory, sub: Existing ADF pipelines, icon: pipeline, wl: az, summary: Keep existing Azure Data Factory pipelines and land data in OneLake or ADLS for a shortcut., learn: "https://learn.microsoft.com/azure/data-factory/introduction" }
+      - { id: eventhubs, name: Azure Event Hubs, sub: Event broker, icon: stream, wl: az, summary: Customer-owned event hubs feed Eventstream as a source., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/add-source-azure-event-hubs" }
+      - { id: iothub, name: Azure IoT Hub, sub: Device telemetry, icon: device, wl: az, summary: Device-to-cloud telemetry ingested by Eventstream., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/add-source-azure-iot-hub" }
+      - { id: aio, name: Azure IoT Operations, sub: Edge OPC UA and MQTT, icon: factory, wl: az, summary: Edge data flows send shop-floor data straight to an Eventstream custom endpoint., learn: "https://learn.microsoft.com/azure/iot-operations/connect-to-cloud/howto-configure-fabric-real-time-intelligence" }
+      - { id: eventgrid, name: Azure Event Grid, sub: MQTT broker, icon: stream, wl: az, summary: Event Grid namespaces forward MQTT and non-MQTT events into Eventstream., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/add-source-azure-event-grid" }
+  - group: Partners & on-premises
+    items:
+      - { id: gateway, name: On-premises data gateway, sub: Private network access, icon: lock, wl: ext, summary: Reach databases and files behind the firewall for pipelines, copy jobs, and dataflows., learn: "https://learn.microsoft.com/data-integration/gateway/service-gateway-onprem" }
+      - { id: openmirrorpartners, name: Open mirroring partners, sub: Qlik, Striim, SNP, Theobald, icon: mirror, wl: ext, summary: Partner CDC tools write changes into open mirroring, for example from SAP S/4HANA, Db2, or Oracle., learn: "https://learn.microsoft.com/fabric/mirroring/open-mirroring-partners-ecosystem" }
+      - { id: kafka, name: Kafka & Confluent, sub: Streaming brokers, icon: stream, wl: ext, summary: Apache Kafka, Confluent Cloud, and Amazon MSK as Eventstream sources., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/add-source-apache-kafka" }
+      - { id: dataverse, name: Dynamics 365 & Dataverse, sub: Link to Fabric, icon: app, wl: ext, summary: Dataverse tables appear in OneLake through Link to Fabric, without copy pipelines., learn: "https://learn.microsoft.com/power-apps/maker/data-platform/azure-synapse-link-view-in-fabric" }
+
+platform:
+  ingest:
+    title: Ingest
+    hint: Land, mirror, or reference data
+    items:
+      - { id: mirroring, name: Mirroring, sub: Near real-time replicas, icon: mirror, wl: ol, summary: "No-ETL replication of Azure SQL, SQL Server, Oracle, SAP, Snowflake, Cosmos DB, PostgreSQL, BigQuery, and more into OneLake.", learn: "https://learn.microsoft.com/fabric/mirroring/overview" }
+      - { id: openmirroring, name: Open mirroring, sub: Bring your own CDC, icon: mirror, wl: ol, summary: Any app or partner tool writes change data into a mirrored database in Delta format., learn: "https://learn.microsoft.com/fabric/mirroring/open-mirroring" }
+      - { id: shortcut, name: Shortcuts, sub: Zero-copy references, icon: link, wl: ol, summary: "Point to ADLS, S3, GCS, Dataverse, or other workspaces without copying data.", learn: "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts" }
+      - { id: copyjob, name: Copy job, sub: Full or incremental copy, icon: copy, wl: df, summary: Simple batch or incremental copy from a source to Fabric without building a pipeline., learn: "https://learn.microsoft.com/fabric/data-factory/what-is-copy-job" }
+      - { id: pipeline, name: Pipelines, sub: Orchestration, icon: pipeline, wl: df, summary: Orchestrate copy, notebooks, dbt, and refreshes with 100+ connectors and triggers., learn: "https://learn.microsoft.com/fabric/data-factory/data-factory-overview" }
+      - { id: dataflow, name: Dataflow Gen2, sub: Low-code Power Query, icon: flow, wl: df, summary: Analyst-friendly ingestion and shaping with Power Query., learn: "https://learn.microsoft.com/fabric/data-factory/dataflows-gen2-overview" }
+      - { id: eventstream, name: Eventstream, sub: Streaming ingest and routing, icon: stream, wl: rti, summary: "Capture, transform, and route events from Event Hubs, IoT Hub, Kafka, MQTT, and database CDC.", learn: "https://learn.microsoft.com/fabric/real-time-intelligence/event-streams/overview" }
+      - { id: rthub, name: Real-Time hub, sub: Catalog of streams, icon: hub, wl: rti, summary: Discover and connect all data streams and Fabric events in one place., learn: "https://learn.microsoft.com/fabric/real-time-hub/real-time-hub-overview" }
+      - { id: airflow, name: Apache Airflow job, sub: Code-first DAGs, icon: pipeline, wl: df, summary: Managed Apache Airflow to orchestrate Fabric items with Python DAGs., learn: "https://learn.microsoft.com/fabric/data-factory/apache-airflow-jobs-concepts" }
+
+  agents:
+    title: Agents & AI
+    hint: Ask, monitor, and act in business terms
+    items:
+      - { id: dataagent, name: Data agent, sub: Conversational Q&A, icon: agent, wl: iq, summary: "Natural-language answers over lakehouse, warehouse, KQL, semantic model, mirrored, and ontology data, publishable to Microsoft 365 Copilot, Copilot Studio, and Foundry.", learn: "https://learn.microsoft.com/fabric/data-science/concept-data-agent" }
+      - { id: opsagent, name: Operations agent, sub: Monitor and recommend actions, icon: bolt, wl: iq, summary: Watches real-time data and business goals, then notifies in Teams or takes configured actions., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/operations-agent" }
+      - { id: copilot, name: Copilot in Fabric, sub: Assist every persona, icon: spark, wl: iq, summary: "Generative AI help for notebooks, SQL, KQL, pipelines, and Power BI reports.", learn: "https://learn.microsoft.com/fabric/fundamentals/copilot-fabric-overview" }
+      - { id: aifunctions, name: AI functions, sub: LLM transforms at scale, icon: spark, wl: ds, summary: "Classify, extract, summarize, translate, and embed text with one line in pandas, PySpark, SQL, or Dataflow Gen2.", learn: "https://learn.microsoft.com/fabric/data-science/ai-functions/overview" }
+
+  iq:
+    title: Fabric IQ · business context
+    hint: Shared language for people and agents
+    items:
+      - { id: ontology, name: Ontology, sub: Entities, relationships, rules, icon: ontology, wl: iq, preview: true, summary: "Defines business entities like Customer or Asset, binds them to OneLake data, and grounds agents in trusted language.", learn: "https://learn.microsoft.com/fabric/iq/ontology/overview" }
+      - { id: graph, name: Graph, sub: Nodes, edges, GQL, icon: graph, wl: iq, preview: true, summary: Store and traverse connected data for impact chains and dependencies., learn: "https://learn.microsoft.com/fabric/graph/overview" }
+      - { id: semanticmodel, name: Semantic model, sub: Trusted measures and KPIs, icon: model, wl: pbi, summary: "Curated measures, hierarchies, and relationships, read from OneLake with Direct Lake.", learn: "https://learn.microsoft.com/fabric/data-warehouse/semantic-models" }
+      - { id: planning, name: Planning, sub: Plan, forecast, compare, icon: chart, wl: iq, preview: true, summary: No-code planning and forecasting on top of semantic models., learn: "https://learn.microsoft.com/fabric/iq/plan/overview" }
+      - { id: dtb, name: Digital twin builder, sub: Model physical operations, icon: factory, wl: rti, preview: true, summary: Low-code modeling of assets and processes with mapped time series and maintenance data., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/digital-twin-builder/overview" }
+
+  governance:
+    title: Govern & secure
+    hint: One catalog, one security model
+    items:
+      - { id: catalog, name: OneLake catalog, sub: Explore, Govern, Secure, icon: catalog, wl: gov, summary: "Discover items, check governance health, and manage security roles in one place.", learn: "https://learn.microsoft.com/fabric/governance/onelake-catalog-overview" }
+      - { id: olsecurity, name: OneLake security, sub: Row, column, folder access, icon: lock, wl: gov, summary: Role-based access enforced across Fabric engines., learn: "https://learn.microsoft.com/fabric/onelake/security/get-started-onelake-security" }
+      - { id: purview, name: Microsoft Purview, sub: Labels, DLP, audit, IRM, icon: shield, wl: gov, summary: "Sensitivity labels, data loss prevention, audit, and insider risk policies for Fabric data.", learn: "https://learn.microsoft.com/fabric/governance/microsoft-purview-fabric" }
+      - { id: domains, name: Domains & endorsement, sub: Data mesh ownership, icon: domain, wl: gov, summary: Group workspaces by business area and delegate governance to domain owners., learn: "https://learn.microsoft.com/fabric/governance/domains" }
+      - { id: lineage, name: Lineage & impact analysis, sub: Upstream and downstream, icon: lineage, wl: gov, summary: See where data comes from and what breaks before you change it., learn: "https://learn.microsoft.com/fabric/governance/lineage" }
+
+  engines:
+    title: Store & process
+    hint: Engines on one copy of data
+    items:
+      - { id: lakehouse, name: Lakehouse, sub: Files and Delta tables, icon: lake, wl: de, summary: "Bronze, silver, and gold layers with a SQL analytics endpoint.", learn: "https://learn.microsoft.com/fabric/data-engineering/lakehouse-overview" }
+      - { id: warehouse, name: Warehouse, sub: Transactional T-SQL, icon: warehouse, wl: dw, summary: Multi-table transactions and dimensional models on Delta tables., learn: "https://learn.microsoft.com/fabric/data-warehouse/data-warehousing" }
+      - { id: eventhouse, name: Eventhouse, sub: KQL time series, icon: clock, wl: rti, summary: "High-volume telemetry, logs, and events with sub-second queries.", learn: "https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse" }
+      - { id: sqldb, name: SQL database, sub: Operational OLTP, icon: db, wl: db, summary: "Operational SQL database, replicated to OneLake automatically.", learn: "https://learn.microsoft.com/fabric/database/sql/overview" }
+      - { id: cosmos, name: Cosmos DB, sub: NoSQL and vector search, icon: db, wl: db, summary: "AI-ready NoSQL database with vector and full-text search, mirrored into OneLake.", learn: "https://learn.microsoft.com/fabric/database/cosmos-db/overview" }
+      - { id: notebook, name: Notebooks & Spark, sub: PySpark, Python, T-SQL, icon: code, wl: de, summary: Code-first transformations and medallion pipelines., learn: "https://learn.microsoft.com/fabric/data-engineering/how-to-use-notebook" }
+      - { id: mlv, name: Materialized lake views, sub: Declarative medallion, icon: layers, wl: de, summary: Define silver and gold as Spark SQL views with dependency-aware refresh., learn: "https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/overview-materialized-lake-view" }
+      - { id: dbt, name: dbt job, sub: SQL models and tests, icon: code, wl: df, summary: Build and test dbt models natively in Fabric., learn: "https://learn.microsoft.com/fabric/data-factory/dbt-job-overview" }
+      - { id: datascience, name: Data Science & ML, sub: MLflow, AutoML, PREDICT, icon: brain, wl: ds, summary: "Train, track, and batch-score models with MLflow and Spark.", learn: "https://learn.microsoft.com/fabric/data-science/data-science-overview" }
+      - { id: kql, name: KQL queryset, sub: Streaming analytics, icon: code, wl: rti, summary: Aggregates and anomaly detection over Eventhouse data., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/kusto-query-set" }
+      - { id: udf, name: User data functions, sub: Serverless Python, icon: function, wl: de, summary: "Reusable business logic, callable from pipelines, notebooks, Activator, reports, and REST.", learn: "https://learn.microsoft.com/fabric/data-engineering/user-data-functions/user-data-functions-overview" }
+
+  foundation:
+    title: OneLake
+    hint: One logical data lake for the whole tenant
+    formats:
+      - { name: Delta Lake, learn: "https://learn.microsoft.com/fabric/onelake/onelake-overview" }
+      - { name: Apache Iceberg, learn: "https://learn.microsoft.com/fabric/onelake/onelake-iceberg-tables" }
+      - { name: Parquet }
+      - { name: Apache Spark }
+      - { name: T-SQL }
+      - { name: KQL }
+      - { name: MLflow }
+    medallion:
+      - { name: Bronze, sub: Raw, as landed }
+      - { name: Silver, sub: Cleansed, conformed }
+      - { name: Gold, sub: Business-ready }
+
+  serve:
+    title: Serve
+    hint: Endpoints and actions
+    items:
+      - { id: sqlendpoint, name: SQL analytics endpoint, sub: Read-only T-SQL, icon: db, wl: dw, summary: Query lakehouse and mirrored tables with T-SQL from any SQL client., learn: "https://learn.microsoft.com/fabric/data-engineering/lakehouse-sql-analytics-endpoint" }
+      - { id: directlake, name: Direct Lake, sub: BI on Delta, no import, icon: bolt, wl: pbi, summary: Power BI reads Delta tables in OneLake directly., learn: "https://learn.microsoft.com/fabric/fundamentals/direct-lake-overview" }
+      - { id: graphql, name: API for GraphQL, sub: App data access, icon: api, wl: de, summary: One GraphQL endpoint over warehouse, lakehouse, and databases., learn: "https://learn.microsoft.com/fabric/data-engineering/api-graphql-overview" }
+      - { id: modelendpoint, name: ML model endpoints, sub: Real-time scoring, icon: brain, wl: ds, preview: true, summary: Managed online endpoints for registered ML models., learn: "https://learn.microsoft.com/fabric/data-science/model-endpoints" }
+      - { id: activator, name: Activator, sub: Detect and act, icon: bolt, wl: rti, summary: "Rules on streams and reports that trigger Teams, email, Power Automate, pipelines, or functions.", learn: "https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-introduction" }
+      - { id: rtdashboard, name: Real-Time Dashboard, sub: Live KQL tiles, icon: chart, wl: rti, summary: Dashboards on KQL that refresh in seconds., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/dashboard-real-time-create" }
+      - { id: maps, name: Maps, sub: Live geospatial layers, icon: map, wl: rti, summary: Real-time and historical location data on a map., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/map/about-fabric-maps" }
+
+teams:
+  - group: Business
+    items:
+      - { id: t-exec, name: Executives, icon: person }
+      - { id: t-biz, name: Business analysts, icon: person }
+      - { id: t-ops, name: Operations teams, icon: person }
+      - { id: t-risk, name: Risk & compliance, icon: person }
+  - group: Technical
+    items:
+      - { id: t-de, name: Data engineers, icon: code }
+      - { id: t-ae, name: Analytics engineers, icon: code }
+      - { id: t-ds, name: Data scientists, icon: brain }
+      - { id: t-bi, name: BI developers, icon: chart }
+      - { id: t-app, name: App developers, icon: api }
+      - { id: t-admin, name: Fabric admins & governance, icon: shield }
+
+consumers:
+  - group: BI & productivity
+    items:
+      - { id: c-pbi, name: Power BI reports & apps, icon: chart, wl: pbi, summary: Interactive reports and org apps on semantic models., learn: "https://learn.microsoft.com/power-bi/fundamentals/power-bi-overview" }
+      - { id: c-excel, name: Excel, icon: table, wl: m365, summary: Analyze semantic models in Excel with live connection., learn: "https://learn.microsoft.com/power-bi/collaborate-share/service-analyze-in-excel" }
+      - { id: c-teams, name: Teams alerts, icon: bell, wl: m365, summary: Activator and operations agent notifications in Teams., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-introduction" }
+  - group: Agents & MCP
+    items:
+      - { id: c-m365, name: Microsoft 365 Copilot, icon: agent, wl: m365, summary: Chat with published data agents from the Agent Store in Teams and Copilot., learn: "https://learn.microsoft.com/fabric/data-science/data-agent-microsoft-365-copilot" }
+      - { id: c-mcs, name: Copilot Studio agents, icon: agent, wl: m365, summary: Add a data agent as a tool or connected agent in a custom agent., learn: "https://learn.microsoft.com/fabric/data-science/data-agent-microsoft-copilot-studio-tool" }
+      - { id: c-mcp, name: Fabric IQ MCP, icon: api, wl: iq, summary: Remote MCP server that lets any MCP client query Power BI models with the user's permissions., learn: "https://learn.microsoft.com/fabric/iq/connectors/fabric-iq-mcp" }
+  - group: Apps & write-back
+    items:
+      - { id: c-apps, name: Custom apps, icon: app, wl: de, summary: "Apps call GraphQL, user data function REST endpoints, or model endpoints.", learn: "https://learn.microsoft.com/fabric/data-engineering/api-graphql-overview" }
+      - { id: c-writeback, name: Translytical task flows, icon: flow, wl: pbi, summary: Users update records or call APIs from inside a Power BI report., learn: "https://learn.microsoft.com/power-bi/create-reports/translytical-task-flow-overview" }
+      - { id: c-automate, name: Power Automate flows, icon: flow, wl: m365, summary: Activator rules start flows in ERP, CRM, or ticketing systems., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-introduction" }
+  - group: Shared data
+    items:
+      - { id: c-share, name: External data sharing, icon: share, wl: gov, summary: Read-only, zero-copy sharing with another Fabric tenant., learn: "https://learn.microsoft.com/fabric/governance/external-data-sharing-overview" }
+      - { id: c-iceberg, name: Snowflake & Iceberg readers, icon: share, wl: ext, summary: Delta tables in OneLake are readable as Iceberg., learn: "https://learn.microsoft.com/fabric/onelake/onelake-iceberg-snowflake" }
+      - { id: c-dbx, name: Azure Databricks, icon: share, wl: ext, summary: OneLake catalog federation in Unity Catalog queries OneLake without copying., learn: "https://learn.microsoft.com/azure/databricks/query-federation/onelake" }
+
+cloud:
+  - group: Azure foundation
+    items:
+      - { id: z-adls, name: ADLS Gen2, sub: Existing data lake, icon: lake, wl: az, summary: Reference existing lakes through shortcuts., learn: "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts" }
+      - { id: z-entra, name: Microsoft Entra ID, sub: Identity, icon: person, wl: az, summary: Single identity and conditional access for every Fabric experience., learn: "https://learn.microsoft.com/fabric/security/security-overview" }
+      - { id: z-kv, name: Azure Key Vault, sub: Customer-managed keys, icon: lock, wl: az, summary: Encrypt workspaces with your own keys., learn: "https://learn.microsoft.com/fabric/security/workspace-customer-managed-keys" }
+      - { id: z-pl, name: Private Link, sub: Network isolation, icon: lock, wl: az, summary: Tenant and workspace private links over the Microsoft backbone., learn: "https://learn.microsoft.com/fabric/security/security-private-links-overview" }
+  - group: Operate
+    items:
+      - { id: z-git, name: Git & deployment pipelines, sub: GitHub or Azure DevOps, icon: code, wl: az, summary: Source control and dev to test to prod promotion., learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
+      - { id: z-mon, name: Workspace monitoring, sub: Logs in Eventhouse, icon: chart, wl: az, summary: Query item logs and metrics with KQL., learn: "https://learn.microsoft.com/fabric/fundamentals/workspace-monitoring-overview" }
+      - { id: z-cap, name: Capacity metrics, sub: Usage and throttling, icon: gauge, wl: az, summary: Track capacity usage per item and operation., learn: "https://learn.microsoft.com/fabric/enterprise/metrics-app" }
+  - group: Integrations
+    items:
+      - { id: z-foundry, name: Microsoft Foundry, sub: Custom agents and models, icon: agent, wl: az, summary: Consume Fabric data agents from Foundry agents (preview)., learn: "https://learn.microsoft.com/fabric/data-science/data-agent-foundry" }
+      - { id: z-dbx, name: Azure Databricks, sub: Unity Catalog mirroring, icon: mirror, wl: az, summary: Mirror Unity Catalog tables into OneLake as shortcuts., learn: "https://learn.microsoft.com/fabric/mirroring/azure-databricks" }
+      - { id: z-purview, name: Purview portal, sub: DSPM and audit, icon: shield, wl: az, summary: Data security posture and audit across Microsoft 365 and Fabric., learn: "https://learn.microsoft.com/purview/data-security-posture-management-learn-about" }
