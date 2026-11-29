@@ -167,8 +167,8 @@ function render() {
     </div>`,
     renderUseCases(),
     renderPlatform(),
-    panel("p-teams", "Teams", "users", groups(P.teams, "one")),
     panel("p-cons", "Consumers", "share", groups(cons, "one"), "Every path keeps permissions"),
+    panel("p-teams", "Teams & personas", "users", groups(P.teams), "Who builds and uses it"),
     panel("p-cloud", "Azure & integrations", "cloud", `<div class="tiles three" style="gap:14px">${P.cloud.map((g) =>
       `<div class="grp"><div class="grp-name">${esc(g.group)}</div><div class="tiles one">${g.items.map((i) => tile(i)).join("")}</div></div>`).join("")}</div>`),
     `<svg class="wires" id="wires" aria-hidden="true"><defs>
@@ -235,15 +235,16 @@ function drawWires() {
 
   // Panel-level flow arrows
   const src = R($(".p-sources")), ext = R($(".p-ext")), plat = R($("#p-plat")), uc = R($(".p-uc")),
-    teams = R($(".p-teams")), cons = R($(".p-cons")), cloud = R($(".p-cloud"));
+    cons = R($(".p-cons")), cloud = R($(".p-cloud"));
   const ySrc = Math.min(src.y + src.h / 2, plat.y + plat.h - 40);
   line(src.x + src.w + 2, ySrc, plat.x - 4, ySrc);
   const yExt = Math.max(Math.min(ext.y + ext.h / 2, plat.y + plat.h - 30), plat.y + 30);
   if (ext.y < plat.y + plat.h) line(ext.x + ext.w + 2, yExt, plat.x - 4, yExt);
-  line(uc.x + uc.w * 0.35, uc.y + uc.h + 3, uc.x + uc.w * 0.35, plat.y - 4, true);
-  const yT = teams.y + teams.h / 2;
-  line(plat.x + plat.w + 2, yT, teams.x - 4, yT);
-  line(teams.x + teams.w + 2, yT, cons.x - 4, yT);
+  line(src.x + src.w * 0.5, uc.y + uc.h + 3, src.x + src.w * 0.5, src.y - 4, true);
+  line(plat.x + plat.w * 0.5, uc.y + uc.h + 3, plat.x + plat.w * 0.5, plat.y - 4, true);
+  line(cons.x + cons.w * 0.5, uc.y + uc.h + 3, cons.x + cons.w * 0.5, cons.y - 4, true);
+  const yC = Math.min(cons.y + cons.h / 2, plat.y + plat.h - 40);
+  line(plat.x + plat.w + 2, yC, cons.x - 4, yC);
   line(plat.x + plat.w * 0.5, plat.y + plat.h + 3, plat.x + plat.w * 0.5, cloud.y - 4, true);
 
   // Use case path

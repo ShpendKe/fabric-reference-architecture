@@ -32,10 +32,10 @@ Example: `?industry=banking&view=simple&uc=fraud&theme=dark`
 The page follows the shape of an interactive reference architecture poster:
 
 - **Sources** by data type (structured, semi-structured, unstructured, streaming and IoT, external, industry standards), with **External ingestion** helpers below them
-- **Agents & business use cases** across the top
+- **Agents & business use cases** across the full width at the top, because each one spans sources, Fabric, and consumers
 - **Microsoft Fabric** in the center: Ingest, Agents & AI, Fabric IQ, Govern & secure, Store & process, OneLake (open formats and medallion layers), and Serve
-- **Teams** and **Consumers** on the right
-- **Azure & integrations** at the bottom
+- **Consumers** on the right
+- **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
 
 Select a use case or agent to highlight its path and draw the flow from source to consumer.
 

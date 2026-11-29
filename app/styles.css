@@ -84,11 +84,11 @@ select { background: var(--surface-2); border: 1px solid var(--border); border-r
 .canvas {
   position: absolute; top: 0; left: 0; width: 1760px; transform-origin: 0 0;
   display: grid;
-  grid-template-columns: 330px minmax(0, 1fr) 190px 250px;
+  grid-template-columns: 330px minmax(0, 1fr) 250px;
   grid-template-areas:
-    "left uc    uc    cons"
-    "left plat  teams cons"
-    "left cloud cloud cloud";
+    "uc   uc    uc"
+    "left plat  cons"
+    "left cloud teams";
   gap: 26px 34px;
   align-items: start;
 }
@@ -159,7 +159,7 @@ select { background: var(--surface-2); border: 1px solid var(--border); border-r
 .canvas.focus .uc-card:not(.on) { opacity: .45; }
 
 /* Use cases */
-.uc-wrap { display: grid; grid-template-columns: 1.1fr 3fr; gap: 14px; }
+.uc-wrap { display: grid; grid-template-columns: 1fr 3fr; gap: 14px; }
 .uc-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .uc-grid.agents { grid-template-columns: 1fr; }
 .uc-card {
