@@ -1,0 +1,865 @@
+# Deeper detail per Fabric component, shown in the detail panel.
+# Fields (all optional):
+#   facts:  short key facts (profile). Workload and Preview are added automatically.
+#   use:    when to use it
+#   avoid:  when not to use it, with an optional alternative id
+#   how:    how it works, as steps (shown as a step-through diagram)
+#   tips:   best practices
+#   traps:  common pitfalls
+# Facts and limits follow Microsoft Learn as of November 2026. Limits change, so link to Learn for the latest.
+
+# ---------- Ingest ----------
+mirroring:
+  facts:
+    Sources: "Azure SQL, SQL Server, Azure SQL Managed Instance, Cosmos DB, PostgreSQL, Oracle, Snowflake, BigQuery, Databricks, and more"
+    Latency: "Near real time"
+    Output: "Read-only Delta tables plus a SQL analytics endpoint"
+    Cost: "Replication compute is free. Storage is free up to 1 TB per capacity unit (F64 = 64 TB). Queries on the data use capacity as usual."
+  use:
+    - "You want operational tables in OneLake, kept fresh, without building ETL."
+    - "Reports and agents should read current data without loading the source system."
+    - "You want one copy that Spark, SQL, and Power BI all read."
+  avoid:
+    - { text: "You need to reshape the data while you load it", alt: copyjob }
+    - { text: "The source isn't supported but a partner tool can write changes", alt: openmirroring }
+    - { text: "The data is already files in a lake and only needs to be read", alt: shortcut }
+  how:
+    - "You pick a source database and the tables to replicate."
+    - "Fabric takes an initial snapshot of each table into OneLake."
+    - "It then reads ongoing changes from the source (change data capture)."
+    - "Changes are merged into Delta tables in OneLake."
+    - "Spark, the SQL analytics endpoint, and Direct Lake read the tables right away."
+  tips:
+    - "Keep the source and the Fabric capacity in the same region. Cross-region replication is charged as egress."
+    - "Select only the tables you need instead of the whole database."
+    - "Build silver and gold in a lakehouse on top of the mirrored tables, for example with shortcuts and materialized lake views."
+  traps:
+    - "A paused capacity stops replication."
+    - "Stopping and restarting mirroring copies all data again from the start."
+
+openmirroring:
+  facts:
+    Input: "Change files written to a landing zone in OneLake"
+    Output: "Mirrored Delta tables plus a SQL analytics endpoint"
+    Cost: "Same model as mirroring: replication compute and storage up to the capacity limit are free"
+    Writers: "Partner tools (for example Qlik, Striim, SNP, Theobald) or your own code"
+  use:
+    - "Your source has no built-in mirroring, but a partner CDC tool supports it."
+    - "You own an app and want to publish its changes into Fabric."
+  avoid:
+    - { text: "Fabric already offers built-in mirroring for the source", alt: mirroring }
+    - { text: "A nightly batch copy is enough", alt: copyjob }
+  how:
+    - "You create an open mirrored database and get a landing zone URL."
+    - "The writer uploads an initial file per table and declares the key columns."
+    - "It keeps writing change files where each row is marked as insert, update, or delete."
+    - "Fabric processes the files in order and merges them into Delta tables."
+  tips:
+    - "Prefer an existing partner connector over building your own writer."
+    - "Follow the landing zone naming and ordering rules exactly. Fabric applies files in sequence."
+  traps:
+    - "Wrong or missing key columns lead to duplicates instead of updates."
+
+shortcut:
+  facts:
+    Targets: "OneLake, ADLS Gen2, Azure Blob Storage, Amazon S3, S3-compatible storage, Google Cloud Storage, Dataverse"
+    Copy: "None. Data stays at the source."
+    Freshness: "Always the current state of the source"
+    Cost: "No extra storage in OneLake. The source cloud can charge egress."
+  use:
+    - "Data already sits in another lake or cloud and should stay there."
+    - "Several workspaces need the same table without copies."
+    - "You want to try Fabric on existing data without moving it."
+  avoid:
+    - { text: "You need a point-in-time copy or the remote source is slow", alt: copyjob }
+    - { text: "The source is an operational database", alt: mirroring }
+  how:
+    - "In a lakehouse, you create a shortcut under Tables or Files."
+    - "You choose the target and a connection with access to it."
+    - "Fabric engines read the data through the OneLake path."
+    - "Nothing is copied. Changes at the source are visible immediately."
+  tips:
+    - "Place shortcuts to Delta tables under Tables so they show up as tables."
+    - "Turn on shortcut caching for S3 and Google Cloud Storage to reduce egress."
+  traps:
+    - "Shortcuts to external storage use the connection's credentials. Anyone who can read the shortcut sees what that connection can see."
+    - "Deleting a shortcut doesn't delete the source data, but deleting files through the shortcut does."
+
+copyjob:
+  facts:
+    Modes: "Full copy or incremental copy"
+    Incremental: "By a watermark column, or by change data capture for supported sources"
+    "Write method": "Append or merge (upsert)"
+    Scheduling: "Built in"
+  use:
+    - "You need to move tables from A to B on a schedule with little setup."
+    - "You want incremental loads without writing watermark logic yourself."
+    - "On-premises sources through the data gateway."
+  avoid:
+    - { text: "You need several steps, conditions, or error handling", alt: pipeline }
+    - { text: "You want continuous replication of a supported database", alt: mirroring }
+    - { text: "You need complex transformations", alt: dataflow }
+  how:
+    - "You pick the source and the tables."
+    - "You pick the destination, for example a lakehouse or warehouse."
+    - "You choose full or incremental and the write method."
+    - "On each run, the job remembers where it stopped and copies only new or changed rows."
+  tips:
+    - "Pick a watermark column that only increases, such as a modified timestamp or an identity column."
+    - "Use merge when the same row can arrive more than once."
+  traps:
+    - "Watermark-based incremental copy doesn't see deleted rows. Use CDC where the source supports it."
+
+pipeline:
+  facts:
+    Activities: "Copy, notebook, dataflow, dbt, stored procedure, semantic model refresh, Teams and Outlook, If, ForEach, and more"
+    Triggers: "Schedule, events (for example a file landing in OneLake), or manual"
+    Monitoring: "Monitor hub with run history per activity"
+  use:
+    - "Several steps must run in a fixed order with dependencies."
+    - "You need retries, branching on failure, and notifications."
+    - "You orchestrate notebooks, dataflows, dbt jobs, and refreshes together."
+  avoid:
+    - { text: "It's just one table copy", alt: copyjob }
+    - { text: "Your team writes orchestration as Python code", alt: airflow }
+    - { text: "You only need SQL transformations in dependency order", alt: mlv }
+  how:
+    - "You place activities on a canvas."
+    - "You connect them with success, failure, or completion paths."
+    - "You add parameters for values that change per run or environment."
+    - "A schedule or event starts the pipeline."
+    - "You follow each run in the Monitor hub."
+  tips:
+    - "Keep connection details and environment values in variable libraries, not hard-coded."
+    - "Add a failure path that posts to Teams so problems are seen early."
+    - "Split large pipelines into smaller ones and call them with Invoke pipeline."
+  traps:
+    - "Hard-coded workspace or connection IDs break when you deploy from dev to prod."
+
+dataflow:
+  facts:
+    Engine: "Power Query (M)"
+    Destinations: "Lakehouse, warehouse, SQL database, and more"
+    "AI functions": "Available as steps"
+    Audience: "Analysts and citizen developers"
+  use:
+    - "You want to clean and shape data with clicks, like in Excel."
+    - "Business analysts own the logic."
+    - "Medium data volumes from many different sources."
+  avoid:
+    - { text: "Very large volumes or complex code-heavy logic", alt: notebook }
+    - { text: "A plain copy without transformation", alt: copyjob }
+  how:
+    - "You connect to a source in the Power Query editor."
+    - "Each transformation you click is recorded as a step."
+    - "You choose a destination and whether to append or replace."
+    - "You publish and schedule the refresh."
+  tips:
+    - "Check that steps fold back to the source. Folding pushes work to the source database."
+    - "Filter rows and remove columns as early as possible."
+  traps:
+    - "Steps that don't fold pull all rows into the dataflow first, which is slow and uses more capacity."
+
+eventstream:
+  facts:
+    Sources: "Event Hubs, IoT Hub, Event Grid, Kafka, Confluent, Amazon MSK, MQTT, database CDC, custom endpoints"
+    Transformations: "Filter, manage fields, aggregate, group by, join, union, expand"
+    Destinations: "Eventhouse, lakehouse, Activator, derived streams, custom endpoints"
+    Latency: "Seconds"
+  use:
+    - "Events arrive continuously and must be available within seconds."
+    - "One stream should feed several destinations at once."
+    - "You want simple transformations without code."
+  avoid:
+    - { text: "Data arrives as files on a schedule", alt: copyjob }
+    - { text: "You want a replica of a database", alt: mirroring }
+  how:
+    - "You add one or more sources."
+    - "You add transformations on the canvas."
+    - "You route the result to one or more destinations."
+    - "You publish. Events then flow continuously."
+  tips:
+    - "Filter and drop fields early to reduce volume and cost downstream."
+    - "Publish a cleaned derived stream so other teams can reuse it from Real-Time hub."
+  traps:
+    - "Changes in the event schema can break destination tables. Agree on a schema with the producer."
+
+rthub:
+  facts:
+    Scope: "One per tenant"
+    Shows: "Data streams, Fabric events (items, jobs, OneLake), and Azure events such as Blob Storage"
+    Actions: "Preview, connect to an eventstream, or set an alert"
+  use:
+    - "You look for an existing live stream before building a new one."
+    - "You want to react to Fabric events, such as a file landing in OneLake."
+  avoid:
+    - { text: "You need to process or transform the stream", alt: eventstream }
+  how:
+    - "You open Real-Time hub."
+    - "You browse the streams and events you have access to."
+    - "You preview the data."
+    - "You connect it to an eventstream or create an alert."
+  tips:
+    - "Give streams clear names and descriptions so others find them."
+    - "Use OneLake events to start a pipeline when new files arrive, instead of polling."
+
+airflow:
+  facts:
+    Language: "Python DAGs"
+    Hosting: "Managed by Fabric, no servers to run"
+    "Source control": "Sync DAGs from Git"
+  use:
+    - "Your team already writes orchestration as Airflow DAGs."
+    - "You need orchestration logic that is easier to express in code."
+  avoid:
+    - { text: "You prefer a visual, low-code orchestrator", alt: pipeline }
+  how:
+    - "You create an Apache Airflow job."
+    - "You write DAGs or sync them from a Git repository."
+    - "The Airflow scheduler runs the tasks, for example notebooks or pipelines."
+    - "You follow runs in the Airflow UI."
+  tips:
+    - "Keep DAGs in Git and review them like any other code."
+  traps:
+    - "Mixing Airflow and pipelines for the same flow makes failures hard to trace. Pick one orchestrator per flow."
+
+# ---------- Agents & AI ----------
+dataagent:
+  facts:
+    Status: "Generally available"
+    Sources: "Up to five: lakehouse, warehouse, SQL database, mirrored database, KQL database, semantic model, ontology"
+    Access: "Read-only, with the permissions of the person asking"
+    Requires: "Paid capacity F2 or higher"
+    "Use it in": "Fabric, Microsoft 365 Copilot, Copilot Studio, Foundry, and MCP clients"
+  use:
+    - "Business users ask the same kinds of questions again and again."
+    - "You want governed answers in Teams or Copilot without building reports for each question."
+  avoid:
+    - { text: "The agent must take actions, not just answer", alt: opsagent }
+    - { text: "Tables have cryptic names and no business model yet", alt: semanticmodel }
+  how:
+    - "You add up to five data sources and select the relevant tables."
+    - "You add instructions and example questions with their queries."
+    - "For a question, the agent picks the best source and writes SQL, DAX, or KQL."
+    - "It validates the query and runs it with the user's permissions."
+    - "It answers with text, a table, or a chart."
+  tips:
+    - "Add example queries for the most common questions. They improve accuracy the most."
+    - "Select only the tables the agent needs, and define business terms in the instructions."
+    - "For Eventhouse sources, ask users to include a time range."
+  traps:
+    - "Columns like COL_17 lead to wrong queries. Describe or rename them."
+    - "In some regions, admins must allow cross-geo processing for AI first."
+
+opsagent:
+  facts:
+    Status: "Generally available"
+    Knowledge: "Eventhouse KQL database or ontology"
+    Actions: "Teams message, Fabric items (notebook, pipeline, user data function), Power Automate"
+    Identity: "Acts with the creator's permissions"
+    Requires: "Paid capacity. Trial capacities aren't supported."
+  use:
+    - "A process needs watching around the clock against a business goal."
+    - "You want a recommendation with context, not just an alert."
+  avoid:
+    - { text: "A fixed threshold rule is enough", alt: activator }
+    - { text: "People need answers to questions", alt: dataagent }
+  how:
+    - "You describe business goals and instructions."
+    - "You add knowledge: an Eventhouse or an ontology."
+    - "The agent generates a playbook of rules. You review it."
+    - "You start the agent. It monitors the data continuously."
+    - "In Teams it explains what it found and recommends an action. You approve, reject, or let it act on its own."
+  tips:
+    - "Review the generated playbook before you start the agent."
+    - "Use meaningful column names and flatten nested events. The agent finds the right data more easily."
+  traps:
+    - "Approved actions run with the creator's permissions. Use a dedicated owner account with only the rights it needs."
+
+copilot:
+  facts:
+    Where: "Notebooks, pipelines and dataflows, warehouse SQL, KQL, Power BI"
+    Requires: "Paid Fabric capacity and the Copilot tenant setting"
+  use:
+    - "You want a first draft of code, a query, or a report page."
+    - "You want an explanation of existing code or a report."
+  avoid:
+    - { text: "Business users need a shared, configured Q&A experience", alt: dataagent }
+  how:
+    - "You open the Copilot pane inside the item you work in."
+    - "You describe what you need."
+    - "Copilot drafts it using the item's context, such as table names."
+    - "You review, adjust, and run it."
+  tips:
+    - "Name the tables and columns in your request."
+    - "Treat the output as a draft and test it."
+
+aifunctions:
+  facts:
+    Functions: "analyze_sentiment, classify, embed, extract, fix_grammar, generate_response, similarity, summarize, translate"
+    "Use from": "pandas, PySpark, T-SQL, Dataflow Gen2"
+    Model: "Built-in model by default (gpt-5-mini), configurable"
+    Cost: "Uses capacity, grows with rows and text length"
+  use:
+    - "You need to label, extract, or summarize text in many rows."
+    - "You want AI enrichment inside an existing data pipeline."
+  avoid:
+    - { text: "A fixed rule or regular expression does the job", alt: notebook }
+    - { text: "You need a model trained on your own labeled data", alt: datascience }
+  how:
+    - "You load data into a DataFrame or table."
+    - "You call a function, for example df['review'].ai.analyze_sentiment()."
+    - "Fabric sends rows to the model in parallel."
+    - "Results land in a new column."
+  tips:
+    - "Test on a small sample before you run millions of rows."
+    - "Give classify and analyze_sentiment your own labels when the defaults don't fit."
+  traps:
+    - "AI output can be wrong. Review samples before you rely on it."
+
+# ---------- Fabric IQ ----------
+ontology:
+  facts:
+    Contains: "Entity types, properties, relationships, data bindings"
+    "Used by": "Data agents, operations agents, graph"
+  use:
+    - "People and agents should use the same business terms across many tables."
+    - "You want agents to reason about Customers, Assets, or Orders, not tables."
+  avoid:
+    - { text: "You only need KPIs for reports", alt: semanticmodel }
+  how:
+    - "You define entity types, such as Asset or Customer."
+    - "You bind their properties to tables in OneLake."
+    - "You define relationships, such as Asset has WorkOrders."
+    - "Agents and apps query in business terms."
+  tips:
+    - "Start with a handful of core entities and grow from there."
+    - "Use the ontology agent in Plan mode to draft and review changes before you apply them."
+  traps:
+    - "Operations agents currently don't work with an ontology that binds to semantic models."
+
+graph:
+  facts:
+    Query: "GQL (ISO standard) or a visual query builder"
+    Data: "Nodes and edges mapped from tables in OneLake"
+    Security: "Respects OneLake row and column security"
+  use:
+    - "The question is about connections: who is linked to whom, over how many steps."
+    - "Fraud rings, supply chain dependencies, impact chains."
+  avoid:
+    - { text: "Simple sums and filters on tables", alt: warehouse }
+  how:
+    - "You choose tables and map them to node and edge types."
+    - "Fabric loads them into the graph."
+    - "You query with GQL or the visual builder."
+    - "You explore the connected results."
+  tips:
+    - "Always set an upper limit on hops, for example {1,4}."
+  traps:
+    - "Open-ended traversals over large graphs get slow and expensive."
+
+semanticmodel:
+  facts:
+    Language: "DAX"
+    "Storage modes": "Import, DirectQuery, Direct Lake"
+    "Used by": "Power BI, Excel, data agents, Fabric IQ MCP, planning"
+    Security: "Row-level and object-level security"
+  use:
+    - "Many reports should show the same numbers."
+    - "Business users and agents need trusted measures."
+  avoid:
+    - { text: "Ad-hoc exploration of raw tables", alt: sqlendpoint }
+  how:
+    - "You pick the tables."
+    - "You define relationships between them."
+    - "You write measures in DAX."
+    - "You add security roles."
+    - "You publish. Reports and agents query the model."
+  tips:
+    - "Model as a star schema: facts in the middle, dimensions around them."
+    - "Define each measure once and endorse the model as Certified."
+  traps:
+    - "Bidirectional filters and many-to-many relationships make results slow and hard to explain."
+
+planning:
+  facts:
+    Builds_on: "Semantic models"
+    Approvals: "Submit changes for review with Teams notifications"
+    Billing: "By persona: planners, stakeholders, viewers"
+  use:
+    - "Budgets and forecasts live in Excel files today."
+    - "Plans should sit next to actuals on the same governed data."
+  avoid:
+    - { text: "You only need to read actuals", alt: semanticmodel }
+  how:
+    - "You connect a semantic model."
+    - "You create a plan sheet."
+    - "Planners enter or allocate values."
+    - "Changes go through approval."
+    - "You compare plan and actuals."
+  tips:
+    - "Start with one planning process, such as the sales budget."
+
+dtb:
+  facts:
+    Approach: "Low-code modeling"
+    Data: "Time series and maintenance data from OneLake"
+    Output: "Explorer views, Power BI, and Real-Time dashboards"
+  use:
+    - "Operations teams think in sites, lines, and machines, not tables."
+    - "Sensor data and maintenance records need one asset view."
+  avoid:
+    - { text: "You need a business model beyond physical assets", alt: ontology }
+  how:
+    - "You define entity types such as site, line, and machine."
+    - "You map data from OneLake to them."
+    - "You define relationships."
+    - "You explore and visualize the modeled assets."
+  tips:
+    - "Model one line or site end to end first."
+
+# ---------- Govern & secure ----------
+catalog:
+  facts:
+    Tabs: "Explore, Govern, Secure"
+    Shows: "Owner, endorsement, sensitivity label, lineage, description"
+  use:
+    - "People need to find trusted data without asking around."
+    - "Admins want an overview of governance health."
+  how:
+    - "You search or browse."
+    - "You filter by domain, type, or endorsement."
+    - "You open an item to see owner, lineage, and label."
+  tips:
+    - "Give every shared item a description and an owner."
+    - "Endorse trusted items as Promoted or Certified."
+
+olsecurity:
+  facts:
+    Levels: "Table, folder, row, and column"
+    "Enforced in": "Spark, lakehouse, SQL analytics endpoint (user identity mode), Direct Lake on OneLake, Eventhouse, graph"
+  use:
+    - "The same data is read by Spark, SQL, and Power BI and needs one rule."
+    - "Different groups should see different rows or columns."
+  avoid:
+    - { text: "You only control access inside one semantic model", alt: semanticmodel }
+  how:
+    - "You create a role on a lakehouse."
+    - "You choose tables or folders."
+    - "You add row or column rules."
+    - "You add members."
+    - "Engines filter the data when someone queries it."
+  tips:
+    - "Give data consumers the Viewer role or item read access, not Contributor."
+  traps:
+    - "Workspace Admins, Members, and Contributors aren't restricted by these roles."
+    - "The SQL analytics endpoint enforces the roles only in user identity mode."
+
+purview:
+  facts:
+    Covers: "Sensitivity labels, data loss prevention, audit, insider risk"
+    "Labels travel": "Labels stay on data when it is exported, for example to Excel"
+  use:
+    - "You handle confidential or personal data."
+    - "Auditors need to know who accessed what."
+  how:
+    - "You define labels and policies in Microsoft Purview."
+    - "Labels are applied by default, by inheritance, or by people."
+    - "DLP policies detect sensitive data and alert or restrict."
+    - "Activities are written to the audit log."
+  tips:
+    - "Set a default label for new items in sensitive workspaces."
+
+domains:
+  facts:
+    Structure: "Domains and subdomains"
+    Roles: "Domain admins and domain contributors"
+  use:
+    - "Several business areas share one tenant and want ownership of their data."
+    - "You implement a data mesh."
+  how:
+    - "You create domains such as Finance or Sales."
+    - "You assign workspaces to domains."
+    - "Domain admins manage settings and certification for their area."
+  tips:
+    - "Map domains to business areas, not to technical teams."
+
+lineage:
+  facts:
+    Shows: "Upstream sources and downstream items"
+    Scope: "Item level across a workspace and across workspaces"
+  use:
+    - "You plan a change and want to know what it affects."
+    - "Regulators ask how a number was built."
+  how:
+    - "You open the lineage view of a workspace or item."
+    - "You follow the arrows from sources to reports."
+    - "Impact analysis lists the affected items and owners."
+  tips:
+    - "Run impact analysis before you change or delete a shared table."
+
+# ---------- Store & process ----------
+lakehouse:
+  facts:
+    Storage: "Delta tables and files in OneLake"
+    Engines: "Spark for read and write, SQL analytics endpoint for read-only T-SQL"
+    Organization: "Files and Tables areas, optional schemas"
+  use:
+    - "You store raw files and clean tables together."
+    - "Data engineers work in Spark and analysts in SQL on the same data."
+    - "Bronze, silver, and gold layers."
+  avoid:
+    - { text: "SQL-first team that needs multi-table transactions", alt: warehouse }
+    - { text: "High-volume time series and logs", alt: eventhouse }
+  how:
+    - "Data lands as files or tables."
+    - "Spark or other engines write Delta tables."
+    - "A SQL analytics endpoint is created automatically."
+    - "Power BI reads the tables with Direct Lake."
+  tips:
+    - "Compact small files regularly with table maintenance (OPTIMIZE)."
+    - "Use schemas to separate bronze, silver, and gold."
+  traps:
+    - "The SQL analytics endpoint is read-only. Write with Spark."
+    - "New tables can take a short time to show up in the SQL analytics endpoint."
+
+warehouse:
+  facts:
+    Language: "T-SQL"
+    Transactions: "Multi-table"
+    Storage: "Delta tables in OneLake"
+    Loading: "COPY INTO, pipelines, dbt"
+  use:
+    - "SQL-first teams build dimensional models."
+    - "You need transactions across several tables."
+    - "Existing SQL Server or Synapse code should move to Fabric."
+  avoid:
+    - { text: "Data engineering in Python or Spark", alt: lakehouse }
+    - { text: "Operational app writes, row by row", alt: sqldb }
+  how:
+    - "You create schemas and tables with T-SQL."
+    - "You load data in bulk with COPY INTO or a pipeline."
+    - "You transform with T-SQL or dbt."
+    - "Power BI and other tools query the tables."
+  tips:
+    - "Load in bulk from Parquet files instead of many single-row inserts."
+    - "Loading and querying run on separate resources, so loads don't slow down reports."
+  traps:
+    - "Row-by-row inserts in a loop are slow. Batch them."
+
+eventhouse:
+  facts:
+    Contains: "One or more KQL databases"
+    Strength: "Fast queries over billions of time-stamped rows"
+    OneLake: "Tables can be made available in OneLake as Delta"
+  use:
+    - "Telemetry, logs, clickstream, or IoT data."
+    - "Questions about the last minutes, hours, or days."
+  avoid:
+    - { text: "Classic dimensional reporting", alt: warehouse }
+  how:
+    - "Eventstream or connectors ingest data continuously."
+    - "Update policies can transform data while it is ingested."
+    - "Data is indexed and kept in hot cache for fast queries."
+    - "KQL querysets, dashboards, agents, and Activator query it."
+  tips:
+    - "Set retention and caching policies per table to control cost."
+    - "Always filter on time first in queries."
+  traps:
+    - "Queries without a time filter scan far more data than needed."
+
+sqldb:
+  facts:
+    Engine: "SQL Database Engine, like Azure SQL Database"
+    "OneLake copy": "Replicated automatically for analytics"
+    "Built for": "Operational app reads and writes"
+  use:
+    - "An app needs a transactional database inside Fabric."
+    - "Write-back from reports or user data functions."
+  avoid:
+    - { text: "Large analytical queries", alt: warehouse }
+    - { text: "JSON documents with flexible schema", alt: cosmos }
+  how:
+    - "You create the database in a workspace."
+    - "Apps connect with a normal SQL connection string."
+    - "Fabric replicates the data to OneLake."
+    - "Analytics run on the OneLake copy, not on the app database."
+  tips:
+    - "Run analytics on the OneLake copy so the app stays fast."
+
+cosmos:
+  facts:
+    Model: "NoSQL, JSON documents"
+    Search: "Vector, full-text, and hybrid search"
+    Limits: "25 containers per database and 50,000 RU/s autoscale per container by default"
+    Security: "Microsoft Entra ID only, no keys"
+    "OneLake copy": "Automatic, as Delta"
+  use:
+    - "Apps with flexible JSON data and very low latency."
+    - "AI apps that need vector search."
+    - "Serving recommendations or profiles back to apps."
+  avoid:
+    - { text: "Relational data with transactions and joins", alt: sqldb }
+  how:
+    - "You create a database and containers."
+    - "Apps read and write documents with the Cosmos DB SDK."
+    - "Data is copied to OneLake automatically."
+    - "Analysts use Spark, SQL, and Power BI on the copy."
+  tips:
+    - "Choose a partition key that spreads data and matches your main queries."
+  traps:
+    - "A bad partition key creates hot partitions and throttling."
+    - "Private Link and customer-managed keys aren't supported yet."
+
+notebook:
+  facts:
+    Languages: "PySpark, Scala, Spark SQL, SparkR, Python"
+    Start: "Starter pools start sessions in seconds"
+    Libraries: "Managed with environments"
+  use:
+    - "Code-first data engineering and data science."
+    - "Logic that is too complex for SQL or Power Query."
+  avoid:
+    - { text: "Pure SQL transformations with dependencies", alt: mlv }
+    - { text: "Analysts who prefer clicks over code", alt: dataflow }
+  how:
+    - "You attach a lakehouse."
+    - "You write code in cells and run them one by one."
+    - "Spark distributes the work over the cluster."
+    - "You schedule the notebook or call it from a pipeline."
+  tips:
+    - "Use parameter cells so pipelines can pass values."
+    - "Use pure Python notebooks for small data. They start faster and use less capacity."
+  traps:
+    - "Interactive sessions use capacity until they time out. Stop them when you're done."
+
+mlv:
+  facts:
+    Authoring: "Spark SQL, or PySpark (preview)"
+    Refresh: "Incremental, full, or skip, chosen automatically"
+    Quality: "Constraints with ON MISMATCH DROP or FAIL"
+    Ordering: "Dependency-aware, with lineage view and schedules"
+  use:
+    - "Bronze to silver to gold in SQL."
+    - "Aggregations and joins that many people query."
+    - "Data quality rules that apply everywhere."
+  avoid:
+    - { text: "Non-SQL logic such as ML inference or API calls", alt: notebook }
+    - { text: "Sub-second streaming updates", alt: eventhouse }
+  how:
+    - "You define each view with CREATE MATERIALIZED LAKE VIEW."
+    - "Fabric stores the result as a Delta table."
+    - "When sources change, Fabric decides: incremental, full, or skip."
+    - "Views refresh in dependency order on a schedule."
+  tips:
+    - "Enable Delta change data feed on source tables to allow incremental refresh."
+    - "Schedule refresh from the lakehouse lineage view, not from a notebook."
+  traps:
+    - "PySpark-authored views currently always do a full refresh."
+
+dbt:
+  facts:
+    Status: "Generally available"
+    Engine: "dbt Core 1.11"
+    Adapters: "Fabric Warehouse, Fabric Lakehouse, Azure SQL Database, PostgreSQL, Snowflake"
+    Commands: "build, run, test, seed, snapshot, compile, docs generate"
+  use:
+    - "Your team already uses dbt or wants tested SQL models in Git."
+    - "Moving dbt projects from Synapse, Snowflake, or others."
+  avoid:
+    - { text: "You prefer SQL views managed inside a lakehouse", alt: mlv }
+  how:
+    - "You create a dbt job and choose the target connection."
+    - "You add models as SQL files with ref() between them."
+    - "dbt works out the dependency order."
+    - "It builds the tables and runs the tests."
+  tips:
+    - "Add tests for keys and relationships to every model."
+    - "Run dbt jobs from pipelines after the data has landed."
+  traps:
+    - "dbt docs are generated but not displayed in Fabric. Download them to view."
+
+datascience:
+  facts:
+    Tracking: "MLflow experiments and model registry"
+    Scoring: "Batch scoring with PREDICT, real-time with model endpoints"
+    Libraries: "scikit-learn, SynapseML, and other Python libraries"
+  use:
+    - "Forecasting, classification, or recommendation models on OneLake data."
+    - "Models that need to be retrained and tracked."
+  avoid:
+    - { text: "Text labeling where a large language model is enough", alt: aifunctions }
+  how:
+    - "You explore and prepare data in a notebook."
+    - "You train models and log runs with MLflow."
+    - "You register the best model."
+    - "You score tables in batch or serve the model through an endpoint."
+  tips:
+    - "Log parameters and metrics for every run so results can be compared."
+
+kql:
+  facts:
+    Languages: "KQL and a subset of T-SQL"
+    Sources: "Eventhouse KQL databases and Azure Data Explorer"
+  use:
+    - "Exploring logs and time series."
+    - "Saving and sharing queries for a team."
+  how:
+    - "You connect the queryset to a KQL database."
+    - "You write queries as a pipeline of steps."
+    - "You render results as tables or charts."
+    - "You pin results to a dashboard or create an alert."
+  tips:
+    - "Start every query with a time filter and the table with the fewest rows."
+
+udf:
+  facts:
+    Language: "Python 3.11"
+    Timeout: "240 seconds per call (100 seconds through the public endpoint)"
+    Payload: "4 MB request, 30 MB response"
+    Callers: "Pipelines, notebooks, Activator, Power BI reports, REST, warehouse T-SQL (preview)"
+  use:
+    - "Business logic shared by several tools."
+    - "Write-back from a Power BI report."
+    - "A small API on top of Fabric data."
+  avoid:
+    - { text: "Long-running or large data processing", alt: notebook }
+  how:
+    - "You write Python functions with the Fabric SDK."
+    - "You connect them to Fabric data sources."
+    - "You publish the functions."
+    - "Callers invoke them with parameters and get a result."
+  tips:
+    - "Keep functions small and fast. Move heavy work to notebooks."
+  traps:
+    - "Only the item owner can edit and publish the code."
+    - "After publishing, you must wait two minutes before publishing again."
+
+# ---------- Serve ----------
+sqlendpoint:
+  facts:
+    Access: "Read-only T-SQL"
+    "Created for": "Every lakehouse and mirrored database"
+    Objects: "Views, functions, and stored procedures are allowed"
+    Security: "SQL permissions, or OneLake security in user identity mode"
+  use:
+    - "Analysts query lakehouse tables with SQL tools."
+    - "Other tools need a SQL connection to OneLake data."
+  avoid:
+    - { text: "You need to write data with T-SQL", alt: warehouse }
+  how:
+    - "Fabric creates the endpoint with the lakehouse."
+    - "Delta tables under Tables appear as SQL tables."
+    - "You connect with any SQL client."
+    - "You can add views on top."
+  traps:
+    - "Only Delta tables in the Tables area are visible, not files."
+    - "Schema changes can take a moment to sync."
+
+directlake:
+  facts:
+    Variants: "Direct Lake on OneLake (recommended for new models) and Direct Lake on SQL analytics endpoints"
+    Refresh: "Framing: a quick metadata update instead of a full import"
+    Requires: "Fabric capacity (F SKU)"
+    Guardrails: "Limits per SKU on rows, files, and row groups per table"
+  use:
+    - "Large tables that should be fast in Power BI without import refresh."
+    - "Reports that should show new data soon after each load."
+  avoid:
+    - { text: "Small data from many non-Fabric sources", alt: semanticmodel }
+  how:
+    - "The model points to Delta tables in OneLake."
+    - "Framing records which version of the files to use."
+    - "When a visual needs a column, it is loaded into memory."
+    - "Queries then run in memory, like import mode."
+  tips:
+    - "Optimize Delta tables (fewer, larger files) to stay within the guardrails."
+    - "Prefer Direct Lake on OneLake for new models."
+  traps:
+    - "Direct Lake on SQL falls back to slower DirectQuery for SQL views or SQL row-level security."
+    - "Direct Lake on OneLake has no fallback: if a table exceeds the guardrails, refresh fails."
+
+graphql:
+  facts:
+    Sources: "Warehouses, SQL analytics endpoints, SQL databases, mirrored databases"
+    Operations: "Queries, and mutations where the source allows writes"
+    Endpoint: "One URL for all connected sources"
+  use:
+    - "Apps need specific fields from Fabric data."
+    - "You want one API over several sources."
+  avoid:
+    - { text: "Custom logic or validation before writing", alt: udf }
+  how:
+    - "You add data sources and select tables."
+    - "Fabric generates the schema."
+    - "Apps send queries to one endpoint."
+    - "Results come back as JSON with only the requested fields."
+  tips:
+    - "Request only the fields you need and page through large results."
+
+modelendpoint:
+  facts:
+    Serves: "Registered ML models"
+    Mode: "Real-time scoring on request"
+  use:
+    - "An app needs a prediction while the user waits."
+  avoid:
+    - { text: "Scoring a whole table every night", alt: datascience }
+  how:
+    - "You train and register a model."
+    - "You activate an endpoint for it."
+    - "Apps send input values to the endpoint."
+    - "The endpoint returns the prediction."
+  tips:
+    - "Score tables in batch where nobody is waiting. It's cheaper."
+
+activator:
+  facts:
+    Sources: "Eventstreams, KQL queries, Power BI visuals, Fabric and Azure events"
+    Actions: "Teams, email, Power Automate, Fabric items (notebook, pipeline, user data function)"
+    Tracking: "Rules per object, for example per freezer or per store"
+  use:
+    - "A clear rule should trigger an action."
+    - "Each object, such as a machine, needs its own state."
+  avoid:
+    - { text: "The situation needs reasoning and a recommendation", alt: opsagent }
+  how:
+    - "You connect a data source."
+    - "You define objects and the property to watch."
+    - "You set a rule, such as above a value for 10 minutes."
+    - "When the rule is met, Activator runs the action."
+  tips:
+    - "Add a duration to rules so short spikes don't flood people with alerts."
+  traps:
+    - "Rules without a per-object key fire once for everything instead of once per machine or store."
+
+rtdashboard:
+  facts:
+    Tiles: "KQL queries"
+    Refresh: "Automatic, down to seconds"
+    Extras: "Parameters, alerts, Fabric Maps tiles (preview)"
+  use:
+    - "Control rooms and live operations."
+  avoid:
+    - { text: "Monthly management reporting", alt: semanticmodel }
+  how:
+    - "You connect a KQL database."
+    - "Each tile runs a KQL query."
+    - "Tiles refresh automatically."
+    - "Viewers filter with parameters."
+  tips:
+    - "Keep tile queries short in time range so they refresh fast."
+
+maps:
+  facts:
+    Layers: "Eventhouse queries with refresh intervals, lakehouse files, external feature services"
+    Formats: "GeoJSON, PMTiles, Cloud Optimized GeoTIFF"
+  use:
+    - "Location matters: fleets, stores, assets, deliveries."
+  how:
+    - "You create a map."
+    - "You add layers from Eventhouse or lakehouse."
+    - "Real-time layers refresh on an interval."
+    - "You share the map or pin it to a dashboard."
+  tips:
+    - "Combine a live layer with a static layer such as regions or routes for context."

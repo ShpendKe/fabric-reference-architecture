@@ -63,7 +63,7 @@ const ICONS = {
 const icon = (name, cls = "") =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.app}</svg>`;
 
-const state = { manifest: [], plat: null, explain: {}, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
+const state = { manifest: [], plat: null, explain: {}, details: {}, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -364,11 +364,49 @@ function showItem(id) {
   if (it.summary && x.plain) tabs.push(["Details", `<p>${esc(it.summary)}</p>`]);
   const tabHtml = tabs.length ? `<div class="tabs" role="tablist">${tabs.map(([t], i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${esc(t)}</button>`).join("")}</div>
     ${tabs.map(([, h], i) => `<div class="tabp" data-p="${i}" ${i ? "hidden" : ""}>${h}</div>`).join("")}` : "";
+  const deep = detailHtml(id, it, wl);
   const teams = teamsUsing(id);
   const teamHtml = teams.length ? `<h4>Used by</h4><div class="links">${teams.map((t) => `<button data-team="${esc(t.id)}">${esc(t.name)}</button>`).join("")}</div>` : "";
   openDrawer(`${back}<span class="kicker">${esc(wl || e.group)}</span><h3>${esc(it.name)}${pv}</h3>
     ${x.plain ? `<p class="plain">${esc(x.plain)}</p>` : it.summary ? `<p class="plain">${esc(it.summary)}</p>` : ""}
-    ${flow}${tabHtml}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+    ${flow}${deep}${tabHtml ? `<h4>Examples & context</h4>${tabHtml}` : ""}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+}
+// Deeper sections from details.yaml: fact sheet, how it works, when to use, tips and pitfalls.
+function detailHtml(id, it, wl) {
+  const d = state.details?.[id];
+  if (!d) return "";
+  const facts = Object.entries(d.facts || {});
+  const rows = [];
+  if (wl) rows.push(["Workload", wl]);
+  if (it.preview && !d.facts?.Status) rows.push(["Status", "Preview"]);
+  rows.push(...facts.map(([k, v]) => [k.replace(/_/g, " "), v]));
+  const factHtml = rows.length ? `<section class="dx facts"><h4>Fact sheet</h4><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>` : "";
+  const how = d.how || [];
+  const howHtml = how.length ? `<section class="dx"><h4>How it works</h4><div class="stepper" data-at="0">
+    <ol class="steps">${how.map((_, i) => `<li><button data-step="${i}" aria-label="Step ${i + 1}" aria-current="${i === 0}">${i + 1}</button></li>`).join("")}</ol>
+    <div class="step-body">${how.map((h, i) => `<p data-sp="${i}" ${i ? "hidden" : ""}>${esc(h)}</p>`).join("")}</div>
+    <div class="step-nav"><button data-step="prev" disabled>← Back</button><span class="step-n">1 / ${how.length}</span><button data-step="next">Next →</button></div>
+  </div></section>` : "";
+  const alt = (a) => (a && get(a) ? ` <button class="alt" data-open="${esc(a)}">Use ${esc(get(a).item.name)}</button>` : "");
+  const useHtml = d.use || d.avoid ? `<section class="dx"><h4>When to use it</h4><div class="fit">
+    ${d.use ? `<div class="fit-col yes"><span class="fit-h">Good fit</span><ul>${d.use.map((u) => `<li>${esc(u)}</li>`).join("")}</ul></div>` : ""}
+    ${d.avoid ? `<div class="fit-col no"><span class="fit-h">Look elsewhere when</span><ul>${d.avoid.map((a) => `<li>${esc(a.text || a)}${alt(a.alt)}</li>`).join("")}</ul></div>` : ""}
+  </div></section>` : "";
+  const tipHtml = d.tips || d.traps ? `<section class="dx"><h4>Tips & pitfalls</h4><ul class="tips">
+    ${(d.tips || []).map((t) => `<li class="tip"><span class="tag">Tip</span>${esc(t)}</li>`).join("")}
+    ${(d.traps || []).map((t) => `<li class="trap"><span class="tag">Watch out</span>${esc(t)}</li>`).join("")}
+  </ul></section>` : "";
+  return factHtml + howHtml + useHtml + tipHtml;
+}
+function goStep(st, to) {
+  const n = st.querySelectorAll("[data-sp]").length;
+  const at = Math.max(0, Math.min(n - 1, to));
+  st.dataset.at = at;
+  st.querySelectorAll(".steps [data-step]").forEach((b, i) => { b.setAttribute("aria-current", i === at); b.classList.toggle("done", i < at); });
+  st.querySelectorAll("[data-sp]").forEach((p, i) => (p.hidden = i !== at));
+  st.querySelector('[data-step="prev"]').disabled = at === 0;
+  st.querySelector('[data-step="next"]').disabled = at === n - 1;
+  st.querySelector(".step-n").textContent = `${at + 1} / ${n}`;
 }
 const teamsUsing = (id) => state.plat.teams.flatMap((g) => g.items).filter((t) => (t.uses || []).includes(id));
 function showTeam(id) {
@@ -480,6 +518,12 @@ document.addEventListener("click", (e) => {
     d.querySelectorAll(".tabp").forEach((p) => (p.hidden = p.dataset.p !== b.dataset.tab));
     return;
   }
+  if (b.dataset.step !== undefined) {
+    const st = b.closest(".stepper");
+    const at = Number(st.dataset.at);
+    goStep(st, b.dataset.step === "prev" ? at - 1 : b.dataset.step === "next" ? at + 1 : Number(b.dataset.step));
+    return;
+  }
   if ("copy" in b.dataset) {
     navigator.clipboard?.writeText(b.parentElement.querySelector("code").innerText).then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); }).catch(() => {});
     return;
@@ -540,14 +584,16 @@ async function loadIndustry() {
 
 async function init() {
   try {
-    const [manifest, plat, explain] = await Promise.all([
+    const [manifest, plat, explain, details] = await Promise.all([
       fetch("architectures/manifest.json", { cache: "no-store" }).then((r) => r.json()),
       loadYaml("platform.yaml"),
       loadYaml("explain.yaml"),
+      loadYaml("details.yaml").catch(() => ({})),
     ]);
     state.manifest = manifest;
     state.plat = plat;
     state.explain = explain || {};
+    state.details = details || {};
     readParams();
     if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
     $("#industry").innerHTML = manifest.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");

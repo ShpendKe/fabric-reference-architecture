@@ -54,7 +54,7 @@ Select a component to read a plain-language explanation, an input and output flo
 
 Shared Fabric items, teams, consumers, and Azure services live in `app/platform.yaml`. Every item links to Microsoft Learn. Items with `preview: true` are documented as preview on Microsoft Learn. Each team lists the components it `uses`.
 
-Plain-language explanations, examples, code samples, glossary terms, and the medallion example live in `app/explain.yaml`, keyed by the same ids.
+Plain-language explanations, examples, code samples, glossary terms, and the medallion example live in `app/explain.yaml`, keyed by the same ids. The deeper detail per Fabric component (fact sheet, how it works as a step-through, when to use it and when not, tips and pitfalls) lives in `app/details.yaml`.
 
 ## Structure
 
@@ -65,6 +65,7 @@ app/
   app.js              renderer: panels, icons, wires, use case paths, zoom, drawer
   platform.yaml       Fabric platform, external ingestion, teams, consumers, Azure services
   explain.yaml        Plain-language explanations, examples, code samples, glossary
+  details.yaml        Fact sheet, how it works, when to use, tips and pitfalls per component
   architectures/      one YAML per industry + manifest.json
 ```
 
