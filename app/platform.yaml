@@ -136,7 +136,8 @@ teams:
       - { id: t-ds, name: Data scientists, icon: brain, summary: "Train and serve models and use AI on text and documents.", uses: [lakehouse, notebook, datascience, aifunctions, modelendpoint, kql, graph, cosmos] }
       - { id: t-bi, name: BI developers, icon: chart, summary: "Build semantic models and reports, including write-back from reports.", uses: [semanticmodel, directlake, sqlendpoint, udf, copilot, c-pbi, c-excel, c-writeback] }
       - { id: t-app, name: App developers, icon: api, summary: "Build apps and agents on top of Fabric data.", uses: [graphql, udf, sqldb, cosmos, modelendpoint, dataagent, c-apps, c-mcp, c-mcs, z-foundry] }
-      - { id: t-admin, name: Fabric admins & governance, icon: shield, summary: "Run the platform: identity, network, capacity, monitoring, and governance.", uses: [catalog, olsecurity, purview, domains, lineage, z-entra, z-kv, z-pl, z-git, z-mon, z-cap] }
+      - { id: t-platform, name: Platform engineers, icon: tool, summary: "Build and automate the platform as code: capacities, workspaces, networking, gateways, CI/CD, and monitoring.", uses: [z-iac, z-git, z-entra, z-kv, z-pl, z-mon, z-cap, gateway, z-adls] }
+      - { id: t-admin, name: Fabric admins & governance, icon: shield, summary: "Set tenant rules, grant access, and keep data governed and compliant.", uses: [catalog, olsecurity, purview, domains, lineage, z-entra, z-cap, z-purview] }
 
 consumers:
   - group: BI & productivity
@@ -169,6 +170,7 @@ cloud:
       - { id: z-pl, name: Private Link, sub: Network isolation, icon: lock, wl: az, summary: Tenant and workspace private links over the Microsoft backbone., learn: "https://learn.microsoft.com/fabric/security/security-private-links-overview" }
   - group: Operate
     items:
+      - { id: z-iac, name: Infrastructure as code, sub: Terraform, Fabric CLI, fabric-cicd, icon: code, wl: az, summary: "Provision capacities, workspaces, connections, and role assignments from code, then deploy items from Git.", learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
       - { id: z-git, name: Git & deployment pipelines, sub: GitHub or Azure DevOps, icon: code, wl: az, summary: Source control and dev to test to prod promotion., learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
       - { id: z-mon, name: Workspace monitoring, sub: Logs in Eventhouse, icon: chart, wl: az, summary: Query item logs and metrics with KQL., learn: "https://learn.microsoft.com/fabric/fundamentals/workspace-monitoring-overview" }
       - { id: z-cap, name: Capacity metrics, sub: Usage and throttling, icon: gauge, wl: az, summary: Track capacity usage per item and operation., learn: "https://learn.microsoft.com/fabric/enterprise/metrics-app" }

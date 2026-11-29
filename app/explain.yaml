@@ -317,6 +317,31 @@ items:
     plain: The data store behind Dynamics 365 and Power Apps. Link to Fabric makes its tables visible in OneLake without copy pipelines.
     example: CRM accounts and opportunities appear as tables in a Fabric lakehouse.
 
+  # ---------- Azure & operate ----------
+  z-iac:
+    plain: Describe your Fabric setup in code files instead of clicking it together. Running the code creates the same setup every time.
+    example: One Terraform configuration creates a dev, test, and prod workspace, each on its own capacity, with the right groups as members.
+    in: Code in Git
+    out: Capacities, workspaces, connections, and access
+    code:
+      lang: Terraform
+      text: |
+        resource "fabric_workspace" "main" {
+          display_name = "sales-dev"
+          capacity_id  = data.fabric_capacity.main.id
+        }
+  z-git:
+    plain: Keep Fabric items in Git like application code, then promote them from dev to test to prod.
+    example: A pull request changes a notebook. After review it is merged and deployed to the test workspace.
+    in: Changes in a workspace or a branch
+    out: Versioned items in dev, test, and prod
+  z-mon:
+    plain: Logs of what happens in your workspace, stored in an Eventhouse so you can query them with KQL.
+    example: Find the slowest semantic model refreshes of the last week.
+  z-cap:
+    plain: A report that shows how much of your capacity each item and operation uses, and when it gets throttled.
+    example: You see that one nightly notebook uses half of the capacity between 2:00 and 3:00.
+
 # Concepts that are not a single component on the map.
 terms:
   - { term: Tenant, def: "Your organization's single Fabric environment, tied to your Microsoft Entra ID directory." }
@@ -345,6 +370,9 @@ terms:
   - { term: Agent, def: "An AI assistant that can reason over data and take steps toward a goal, such as answering a question or recommending an action." }
   - { term: MCP (Model Context Protocol), def: "An open standard that lets AI assistants call tools and data sources in a uniform way." }
   - { term: Preview vs GA, def: "Preview features can still change and may have limits. GA (general availability) means fully supported for production." }
+  - { term: Infrastructure as code (IaC), def: "Creating capacities, workspaces, and access from code files, so every environment is built the same way. For Fabric, typically Terraform and the Fabric CLI." }
+  - { term: CI/CD, def: "Continuous integration and delivery. Changes go through Git, get checked, and are deployed automatically from dev to test to prod." }
+  - { term: Service principal, def: "An identity for an app or automation instead of a person. Pipelines and Terraform sign in to Fabric with it." }
   - { term: SaaS, def: "Software as a service. Fabric runs as one service from Microsoft, so there are no servers for you to manage." }
 
 # Interactive medallion example shown when you click Bronze, Silver, or Gold.
