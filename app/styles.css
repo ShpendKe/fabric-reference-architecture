@@ -305,3 +305,9 @@ button.medal:hover { border-color: #0f8f7e; }
 .drawer .gl-name { font-weight: 700; font-size: 13.5px; }
 .drawer button.gl-name { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; font-weight: 700; }
 .drawer .gl-tag { margin-left: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border-radius: 4px; padding: 0 5px; border: 1px solid var(--wc, var(--border)); color: var(--wc, var(--muted)); }
+
+/* Docked drawer: on wide screens the page makes room instead of being covered */
+@media (min-width: 900px) {
+  body.drawer-open { margin-right: min(420px, 100%); }
+  .drawer { box-shadow: none; }
+}

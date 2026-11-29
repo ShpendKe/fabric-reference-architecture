@@ -317,12 +317,20 @@ function openDrawer(html, color) {
   $("#drawer-body").innerHTML = html;
   d.style.setProperty("--wc", color || "var(--muted)");
   d.classList.add("open");
+  setDocked(true);
   d.setAttribute("aria-hidden", "false");
   $("#close").focus({ preventScroll: true });
 }
 function closeDrawer() {
   $("#drawer").classList.remove("open");
   $("#drawer").setAttribute("aria-hidden", "true");
+  setDocked(false);
+}
+// On wide screens the drawer sits beside the map instead of covering it.
+function setDocked(on) {
+  if (document.body.classList.contains("drawer-open") === on) return;
+  document.body.classList.toggle("drawer-open", on);
+  fit();
 }
 const usedIn = (id) => state.arch.agents.concat(state.arch.use_cases).filter((u) => pathIds(u).has(id));
 const linkBtns = (ids) => ids.map((id) => `<button data-open="${esc(id)}">${esc(get(id)?.item.name || id)}</button>`).join("");
