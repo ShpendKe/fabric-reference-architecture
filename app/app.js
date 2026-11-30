@@ -137,8 +137,8 @@ function renderPlatform() {
   const f = P.foundation;
   const found = `<div class="sec found"><h3>${esc(f.title)}</h3><p class="hint">${esc(f.hint)}</p>
     <div class="found-row">
-      <div class="chips">${f.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div>
       <div class="medallion">${f.medallion.map((m, i) => `${i ? '<span class="to">→</span>' : ""}<button class="medal ${m.name.toLowerCase()}" data-medal="${i}" title="See an example"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></button>`).join("")}</div>
+      <div class="chips">${f.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div>
     </div></div>`;
   return `<section class="panel p-plat" id="p-plat">
     <div class="plat-banner"><span class="logo"></span><strong>Microsoft Fabric</strong><span>One SaaS platform for data, analytics, and AI</span></div>
