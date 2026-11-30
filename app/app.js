@@ -201,6 +201,10 @@ function pathIds(u) {
   u.stages[0].forEach((id) => (get(id)?.item.via || []).forEach((v) => ids.add(v)));
   return ids;
 }
+// Items whose data lives in OneLake. A path that touches one of them runs through OneLake.
+const ONELAKE = ["mirroring", "openmirroring", "shortcut", "lakehouse", "warehouse", "eventhouse", "sqldb", "cosmos"];
+const onelakeIds = (u) => [...new Set(u.stages.flat())].filter((id) => ONELAKE.includes(id));
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Ids that belong to a reference architecture. Null for industry examples, where everything is in scope.
 function archScope() {
   const a = state.arch;
@@ -217,6 +221,9 @@ function applyFocus() {
   canvas.classList.toggle("team-focus", !!u?.uses);
   const ids = u ? pathIds(u) : null;
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("on", !!ids && ids.has(el.dataset.id)));
+  const store = u?.stages ? onelakeIds(u) : [];
+  canvas.querySelector(".sec.found")?.classList.toggle("on", store.length > 0);
+  canvas.querySelector(".medallion")?.classList.toggle("on", store.includes("lakehouse"));
   const scope = archScope();
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("oos", !!scope && !scope.has(el.dataset.id) && get(el.dataset.id)?.kind !== "team"));
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
@@ -233,7 +240,7 @@ function renderPathbar(u) {
     bar.innerHTML = `<span class="uc-name">${esc(u.name)} work with:</span><span class="step">${u.uses.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span><button class="clear" data-uc="">Clear</button>`;
     return;
   }
-  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span>`);
+  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}${s.some((id) => ONELAKE.includes(id)) ? '<span class="ol-tag">in OneLake</span>' : ""}</span>`);
   bar.innerHTML = `<span class="uc-name">${esc(u.name)}:</span>${steps.join('<span class="arrow">→</span>')}<button class="clear" data-uc="">Clear</button>`;
 }
 
@@ -285,9 +292,14 @@ function drawWires() {
         const k = Math.max(20, Math.abs(p2.y - p1.y) / 2) * s;
         c1 = { x: p1.x, y: p1.y + k }; c2 = { x: p2.x, y: p2.y - k };
       }
-      out.push(`<path class="hot" d="M${p1.x},${p1.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}" marker-end="url(#arrh)"/>`);
+      const d = `M${p1.x},${p1.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}`;
+      out.push(`<path class="hot" d="${d}" marker-end="url(#arrh)"/>`);
+      packets.push({ d, at: stage });
     };
+    const packets = [];
+    let stage = 0;
     for (let i = 0; i < u.stages.length - 1; i++) {
+      stage = i;
       for (const a of u.stages[i]) {
         const ea = el(a), ai = get(a);
         if (!ea) continue;
@@ -303,6 +315,36 @@ function drawWires() {
           link(ea, eb);
         }
       }
+    }
+    // Every store item writes to OneLake: drop a dashed line from the tile into the OneLake band
+    const found = canvas.querySelector(".sec.found");
+    if (found) {
+      const F = R(found);
+      u.stages.forEach((s, i) => s.filter((id) => ONELAKE.includes(id)).forEach((id) => {
+        const t = el(id);
+        if (!t) return;
+        const T = R(t);
+        const x = Math.min(Math.max(T.x + T.w / 2, F.x + 20), F.x + F.w - 20);
+        const y1 = T.y + T.h, y2 = F.y + 6;
+        if (y2 <= y1) return;
+        const d = `M${x},${y1} L${x},${y2}`;
+        out.push(`<path class="hot ol" d="${d}" marker-end="url(#arrh)"/>`);
+        packets.push({ d, at: i - 0.5, ol: true });
+      }));
+    }
+    // Moving dots: each step starts when the previous one arrives, then the cycle repeats
+    if (!reducedMotion() && packets.length) {
+      const step = 0.75, travel = 0.8;
+      const first = Math.min(...packets.map((p) => p.at));
+      const cycle = (Math.max(...packets.map((p) => p.at)) - first) * step + travel + 1.2;
+      const f = (travel / cycle).toFixed(4), f2 = (travel / cycle + 0.001).toFixed(4);
+      packets.forEach((p) => {
+        const begin = ((p.at - first) * step).toFixed(2);
+        out.push(`<circle class="pkt ${p.ol ? "ol" : ""}" r="${p.ol ? 4 : 3.4}" opacity="0">
+          <animateMotion path="${p.d}" dur="${cycle}s" begin="${begin}s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;${f};1" calcMode="linear"/>
+          <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;${f};${f2};1" dur="${cycle}s" begin="${begin}s" repeatCount="indefinite"/>
+        </circle>`);
+      });
     }
   }
   g.innerHTML = out.join("");

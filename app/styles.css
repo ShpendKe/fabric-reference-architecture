@@ -349,3 +349,14 @@ button.medal:hover { border-color: #0f8f7e; }
 .drawer .oos-note { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; margin: 4px 0 10px; }
 .uc-wrap.no-agents { grid-template-columns: 1fr; }
 .uc-wrap.no-agents .uc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* OneLake in a path: the band lights up, store tiles drop into it, and dots show data moving */
+.sec.found { transition: box-shadow .3s, border-color .3s; }
+.canvas.focus .sec.found.on { border-color: #0f8f7e; animation: ol-pulse 2.4s ease-in-out infinite; }
+@keyframes ol-pulse { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, #0f8f7e 40%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #0f8f7e 35%, transparent), 0 0 22px color-mix(in srgb, #0f8f7e 30%, transparent); } }
+.canvas.focus .medallion.on .medal { border-color: #0f8f7e; background: color-mix(in srgb, #0f8f7e 14%, var(--surface)); }
+.wires .hot.ol { stroke: #0f8f7e; stroke-dasharray: 4 4; opacity: .85; }
+.wires .pkt { fill: var(--hot); filter: drop-shadow(0 0 3px var(--hot)); }
+.wires .pkt.ol { fill: #0f8f7e; filter: drop-shadow(0 0 4px #0f8f7e); }
+.pathbar .ol-tag { font-size: 10.5px; font-weight: 700; color: #0f8f7e; border: 1px dashed #0f8f7e; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .canvas.focus .sec.found.on { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, #0f8f7e 35%, transparent); } }

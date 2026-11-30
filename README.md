@@ -50,7 +50,7 @@ The page follows the shape of an interactive reference architecture poster:
 - **Consumers** on the right
 - **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
 
-Select a use case or agent to highlight its path and draw the flow from source to consumer.
+Select a use case or agent to highlight its path and draw the flow from source to consumer. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the OneLake band lights up and a dashed line shows the data landing in OneLake. Animations are off when the system asks for reduced motion.
 Select a team to highlight the components that role works with.
 
 Select a component to read a plain-language explanation, an input and output flow, an example, and for many components a short code sample. Select Bronze, Silver, or Gold to step through a small medallion example. The **Glossary** button lists every component and the main concepts with search.
