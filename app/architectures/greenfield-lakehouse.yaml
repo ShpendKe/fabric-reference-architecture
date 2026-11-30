@@ -1,0 +1,64 @@
+id: greenfield-lakehouse
+name: Greenfield lakehouse
+kind: reference
+description: A clean-start data platform on a Fabric lakehouse, with a batch (cold) path through bronze, silver, and gold and a real-time (hot) path for events.
+source:
+  title: Greenfield lakehouse on Microsoft Fabric
+  url: https://learn.microsoft.com/azure/architecture/example-scenario/data/greenfield-lakehouse-fabric
+panel_title: Data flows
+use_case_label: Paths from the article
+
+# Components the article uses. Everything else is dimmed.
+scope: [pipeline, dataflow, eventstream, rthub, lakehouse, notebook, datascience, warehouse, sqlendpoint, semanticmodel, directlake, eventhouse, kql, activator, rtdashboard, copilot, purview, c-pbi, c-excel, c-m365, c-automate, c-apps, c-teams, z-entra, z-pl, z-cap, z-dbx]
+
+sources:
+  - group: Structured
+    items:
+      - { id: g-rdb, name: Relational databases, sub: Strongly typed tables, icon: db, mode: [batch], interval: Scheduled or event-triggered, ingest: [pipeline, dataflow], summary: "Operational databases loaded on a schedule or by event triggers." }
+  - group: Semi-structured
+    items:
+      - { id: g-semi, name: Files and logs, sub: CSV, JSON, XML, logs, icon: file, mode: [batch], interval: Scheduled or event-triggered, ingest: [pipeline], summary: "Exports and log files that land in the bronze lakehouse." }
+  - group: Unstructured
+    items:
+      - { id: g-unstr, name: Documents and images, sub: PDF, DOCX, JPEG, icon: doc, mode: [batch], interval: Scheduled, ingest: [pipeline], summary: "Raw files kept in their original format in bronze." }
+  - group: Streaming
+    items:
+      - { id: g-iot, name: IoT devices and sensors, sub: Events and telemetry, icon: device, mode: [stream], interval: Continuous, ingest: [eventstream], summary: "Events that need dashboards and anomaly detection within seconds." }
+
+agents: []
+
+use_cases:
+  - id: g-cold
+    name: "Cold path: batch analytics"
+    area: Step 1, 2, 5
+    summary: Pipelines land data in bronze. Notebooks and dataflows refine it to silver and gold. Power BI reads gold with Direct Lake.
+    stages: [[g-rdb, g-semi, g-unstr], [pipeline], [lakehouse], [notebook, dataflow], [semanticmodel, sqlendpoint], [c-pbi, c-excel]]
+  - id: g-hot
+    name: "Hot path: real-time analytics"
+    area: Step 3, 4
+    summary: An eventstream ingests events into an eventhouse (and optionally bronze). Dashboards show trends, Activator reacts.
+    stages: [[g-iot], [eventstream], [eventhouse, lakehouse], [kql], [rtdashboard, activator], [c-teams, c-automate]]
+  - id: g-ml
+    name: Data science on the lakehouse
+    area: Step 5
+    summary: Data scientists explore gold data in notebooks, then train, track, and deploy models.
+    stages: [[lakehouse], [notebook], [datascience], [c-pbi]]
+  - id: g-apps
+    name: Custom APIs and apps
+    area: Step 5
+    summary: Apps read OneLake through the ADLS APIs and SDKs, or receive events pushed from the eventstream.
+    stages: [[lakehouse, eventstream], [c-apps]]
+
+notes:
+  pipeline: "Ingests from source systems on a schedule or by event triggers, often as a metadata-driven framework."
+  dataflow: "Low-code option to transform data between bronze, silver, and gold."
+  lakehouse: "Three lakehouses: bronze (raw), silver (validated and deduplicated), and gold (business-ready)."
+  notebook: "Code-first option for refining data and for data science. Starter pools start in seconds."
+  eventstream: "No-code ingestion of real-time events, with optional transformation before landing."
+  eventhouse: "Stores and indexes time-based events for fast KQL queries."
+  activator: "Responds to data conditions with Teams, email, Power Automate, or a Fabric item."
+  rtdashboard: "Shows trends and anomalies in fast-arriving data."
+  sqlendpoint: "Read-only T-SQL access for analysts and tools such as Excel or SSMS."
+  directlake: "In-memory performance on gold tables without importing data."
+  purview: "Foundational governance across the platform."
+  z-dbx: "Alternative: can replace or complement Fabric data engineering."

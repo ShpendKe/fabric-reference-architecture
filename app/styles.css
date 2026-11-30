@@ -341,3 +341,11 @@ button.medal:hover { border-color: #0f8f7e; }
 .drawer .tips .tag { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
 .drawer .tips .tip .tag { color: #2e9e5b; }
 .drawer .tips .trap .tag { color: #d08a1e; }
+
+/* Reference architectures: parts outside the article are dimmed */
+.canvas:not(.focus) .tile.oos { opacity: .3; }
+.canvas:not(.focus) .tile.oos:hover { opacity: .8; }
+.pathbar .based-on { margin-left: 10px; font-weight: 600; color: var(--accent); }
+.drawer .oos-note { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; margin: 4px 0 10px; }
+.uc-wrap.no-agents { grid-template-columns: 1fr; }
+.uc-wrap.no-agents .uc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

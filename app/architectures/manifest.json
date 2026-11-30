@@ -1,5 +1,9 @@
 [
-  { "id": "manufacturing", "label": "Manufacturing" },
-  { "id": "retail", "label": "Retail" },
-  { "id": "banking", "label": "Banking" }
+  {"id": "manufacturing", "label": "Manufacturing", "group": "Industry examples"},
+  {"id": "retail", "label": "Retail", "group": "Industry examples"},
+  {"id": "banking", "label": "Banking", "group": "Industry examples"},
+  {"id": "greenfield-lakehouse", "label": "Greenfield lakehouse", "group": "Microsoft reference architectures"},
+  {"id": "analytics-end-to-end", "label": "Analytics end-to-end", "group": "Microsoft reference architectures"},
+  {"id": "data-warehouse", "label": "Data warehousing & analytics", "group": "Microsoft reference architectures"},
+  {"id": "enterprise-bi", "label": "Enterprise BI", "group": "Microsoft reference architectures"}
 ]

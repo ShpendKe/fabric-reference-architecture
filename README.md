@@ -1,10 +1,23 @@
 # Fabric Reference Architectures
 
-Interactive Microsoft Fabric reference architectures by industry. Pick an industry, switch between a simplified and a detailed view, and select a use case to trace its path from source systems through OneLake to reports, agents, and alerts.
+Interactive Microsoft Fabric reference architectures by industry and pattern. Pick an industry or a Microsoft reference architecture, switch between a simplified and a detailed view, and select a use case to trace its path from source systems through OneLake to reports, agents, and alerts.
 
 This is an unofficial community project. It is inspired by the idea of interactive industry reference architectures, but the code and content here are written from scratch.
 
 Live: <https://shpendke.github.io/fabric-reference-architecture/>
+
+## Microsoft reference architectures
+
+Four entries follow articles in the Azure Architecture Center. Each shows the article's components and data flows. Components the article doesn't use are dimmed, and a link in the bar under the header opens the article.
+
+| Entry | Article |
+|---|---|
+| Greenfield lakehouse | [Greenfield lakehouse on Microsoft Fabric](https://learn.microsoft.com/azure/architecture/example-scenario/data/greenfield-lakehouse-fabric) |
+| Analytics end-to-end | [Analytics end-to-end with Microsoft Fabric](https://learn.microsoft.com/azure/architecture/example-scenario/dataplate2e/data-platform-end-to-end) |
+| Data warehousing & analytics | [Data warehousing and analytics in Microsoft Fabric](https://learn.microsoft.com/azure/architecture/example-scenario/data/data-warehouse) |
+| Enterprise BI | [Use Microsoft Fabric to design an enterprise BI solution](https://learn.microsoft.com/azure/architecture/example-scenario/analytics/enterprise-bi-microsoft-fabric) |
+
+The industry examples (Manufacturing, Retail, Banking) are community examples built on the same platform. They aren't taken from a Microsoft article.
 
 ## Run locally
 
@@ -50,7 +63,9 @@ Select a component to read a plain-language explanation, an input and output flo
    - `agents` and `use_cases`: each has `stages`, a list of steps where every step is a list of ids
    - `consumers_extra`: optional industry-specific consumers
    - `notes`: one line per Fabric item that explains its role in this industry
-3. Add the file to `app/architectures/manifest.json`.
+3. Add the file to `app/architectures/manifest.json` with a `group`.
+
+A reference architecture uses the same fields plus `kind: reference`, `source` (title and url of the article), `scope` (the component ids the article uses), and optional `panel_title` and `use_case_label`.
 
 Shared Fabric items, teams, consumers, and Azure services live in `app/platform.yaml`. Every item links to Microsoft Learn. Items with `preview: true` are documented as preview on Microsoft Learn. Each team lists the components it `uses`.
 
@@ -66,7 +81,7 @@ app/
   platform.yaml       Fabric platform, external ingestion, teams, consumers, Azure services
   explain.yaml        Plain-language explanations, examples, code samples, glossary
   details.yaml        Fact sheet, how it works, when to use, tips and pitfalls per component
-  architectures/      one YAML per industry + manifest.json
+  architectures/      one YAML per industry or reference architecture + manifest.json
 ```
 
 ## Disclaimer

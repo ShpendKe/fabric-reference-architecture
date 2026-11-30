@@ -1,0 +1,82 @@
+id: analytics-end-to-end
+name: Analytics end-to-end
+kind: reference
+description: A unified data platform where OneLake holds every stage. Databases, Dataverse, files, and streams flow through ingest, store, process, and serve.
+source:
+  title: Analytics end-to-end with Microsoft Fabric
+  url: https://learn.microsoft.com/azure/architecture/example-scenario/dataplate2e/data-platform-end-to-end
+panel_title: Agents & data flows
+use_case_label: Paths from the article
+
+scope: [mirroring, copyjob, pipeline, dataflow, shortcut, eventstream, rthub, dataagent, copilot, catalog, purview, lakehouse, warehouse, eventhouse, sqldb, notebook, datascience, kql, sqlendpoint, directlake, semanticmodel, graphql, modelendpoint, activator, rtdashboard, gateway, dataverse, eventhubs, c-pbi, c-teams, c-mcs, c-apps, c-share, z-entra, z-kv, z-iac, z-git, z-mon, z-cap, z-foundry, z-dbx, z-adls, z-purview]
+
+sources:
+  - group: Azure & external databases
+    items:
+      - { id: e-azdb, name: Cloud databases, sub: Azure SQL, Azure Databricks, Snowflake, icon: db, mode: [cdc, batch], interval: Near real time, ingest: [mirroring, copyjob, pipeline], summary: "Mirrored into OneLake without ETL, or copied with pipelines and copy jobs." }
+      - { id: e-onprem, name: On-premises databases, sub: SQL Server and others, icon: db, mode: [cdc, batch], interval: Near real time or scheduled, ingest: [mirroring, copyjob, pipeline], via: [gateway], summary: "Reached through the on-premises data gateway." }
+  - group: Business apps
+    items:
+      - { id: e-d365, name: Dynamics 365 & Dataverse, sub: Link to Fabric, icon: app, mode: [batch], interval: Near real time, ingest: [shortcut], via: [dataverse], summary: "Dataverse creates a lakehouse with shortcuts to its tables. No copy, no ETL." }
+  - group: Semi-structured & unstructured
+    items:
+      - { id: e-files, name: Files, sub: CSV, JSON, XML, Parquet, PDF, images, icon: file, mode: [batch], interval: Scheduled or on file arrival, ingest: [copyjob, pipeline, dataflow], summary: "Loaded with copy jobs, pipelines, dataflows, notebooks, or file upload. Pipelines can start when new files arrive." }
+      - { id: e-cloudstore, name: Cloud storage, sub: ADLS, Amazon S3, Google Cloud Storage, icon: layers, mode: [batch], interval: Always current, ingest: [shortcut], summary: "Zero-copy access through OneLake shortcuts." }
+  - group: Streaming
+    items:
+      - { id: e-stream, name: Streams and events, sub: IoT, apps, Event Hubs, Fabric events, icon: device, mode: [stream], interval: Continuous, ingest: [eventstream], via: [eventhubs], summary: "High-volume time series, plus workspace, OneLake, and job events." }
+
+agents:
+  - id: e-agent
+    name: Ask your data
+    type: Data agent
+    summary: A conversational interface over lakehouse, warehouse, and KQL data, usable from Copilot Studio and Foundry.
+    stages: [[lakehouse, warehouse, eventhouse], [dataagent], [c-mcs, z-foundry]]
+
+use_cases:
+  - id: e-db
+    name: Databases to reports
+    area: Relational
+    summary: Mirroring keeps a read-only replica in OneLake. Query it with T-SQL or Spark and report with Direct Lake.
+    stages: [[e-azdb, e-onprem], [mirroring, copyjob], [lakehouse, warehouse], [sqlendpoint, notebook], [semanticmodel], [c-pbi]]
+  - id: e-dv
+    name: Dataverse without ETL
+    area: Business apps
+    summary: Link to Fabric exposes Dynamics 365 tables through shortcuts. Explore with SQL or notebooks.
+    stages: [[e-d365], [shortcut], [lakehouse], [sqlendpoint, notebook], [semanticmodel], [c-pbi]]
+  - id: e-files-uc
+    name: Files to medallion
+    area: Semi-structured
+    summary: Files land in bronze. Spark flattens JSON and XML, dataflows clean it, and gold serves Power BI.
+    stages: [[e-files, e-cloudstore], [pipeline, shortcut], [lakehouse], [notebook, dataflow], [directlake], [c-pbi]]
+  - id: e-rt
+    name: Streaming analytics
+    area: Streaming
+    summary: Eventstream routes events to an eventhouse. KQL querysets explore them, dashboards and Activator act on them.
+    stages: [[e-stream], [eventstream], [eventhouse], [kql], [rtdashboard, activator], [c-teams]]
+  - id: e-ml
+    name: Train and serve models
+    area: Enrich
+    summary: Train with scikit-learn, XGBoost, or SynapseML, track with MLflow, and score in batch or through endpoints.
+    stages: [[lakehouse, warehouse], [notebook], [datascience], [modelendpoint], [c-apps]]
+  - id: e-share
+    name: Share and build apps
+    area: Serve
+    summary: Expose data to apps through GraphQL and to other tenants through external data sharing.
+    stages: [[lakehouse, warehouse, sqldb], [graphql], [c-apps, c-share]]
+
+notes:
+  mirroring: "Replicates databases into OneLake in near real time with CDC, as Delta tables plus a SQL analytics endpoint."
+  shortcut: "Zero-copy access to ADLS, S3, Google Cloud Storage, Dataverse, and mirrored tables."
+  lakehouse: "Medallion layers for structured, semi-structured, and unstructured data."
+  warehouse: "Full T-SQL with stored procedures, views, and joins for structured analytics."
+  sqldb: "Unifies transactional and analytical workloads on the Azure SQL engine."
+  eventhouse: "Stores high-volume events. OneLake availability makes them readable by other engines."
+  dataagent: "Translates natural language into SQL, DAX, or KQL."
+  graphql: "One API endpoint over supported Fabric data sources."
+  purview: "Governs the data estate and lineage from source to Power BI report."
+  z-kv: "Holds credentials for connections and gateways."
+  z-iac: "Bicep, ARM templates, or Terraform for Fabric capacities."
+  z-git: "GitHub or Azure DevOps for source control and CI/CD."
+  z-mon: "Workspace monitoring for query diagnosis, dashboards, and alerts."
+  z-foundry: "Foundry agents can use Fabric data agents as domain experts."

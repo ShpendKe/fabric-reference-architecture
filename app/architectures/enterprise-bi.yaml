@@ -1,0 +1,58 @@
+id: enterprise-bi
+name: Enterprise BI
+kind: reference
+description: Move an on-premises SQL Server data warehouse to Fabric with incremental loads, then serve it to business users through Power BI.
+source:
+  title: Use Microsoft Fabric to design an enterprise BI solution
+  url: https://learn.microsoft.com/azure/architecture/example-scenario/analytics/enterprise-bi-microsoft-fabric
+panel_title: Agents & data flows
+use_case_label: Paths from the article
+
+scope: [pipeline, mirroring, copyjob, eventstream, gateway, eventhubs, iothub, dataagent, olsecurity, purview, warehouse, lakehouse, eventhouse, notebook, dataflow, mlv, kql, semanticmodel, directlake, c-pbi, c-share, z-entra, z-pl, z-git, z-mon, z-cap, z-foundry]
+
+sources:
+  - group: Data warehouse
+    items:
+      - { id: b-sqldw, name: SQL Server data warehouse, sub: AdventureWorks sample, icon: db, mode: [batch, cdc], interval: Incremental, ingest: [pipeline, mirroring, copyjob, eventstream], via: [gateway], summary: "A large on-premises data warehouse. The article simulates it with an Azure SQL database." }
+  - group: Streaming
+    items:
+      - { id: b-streams, name: Data streams, sub: Devices and apps, icon: device, mode: [stream], interval: Continuous, ingest: [eventstream], via: [eventhubs, iothub], summary: "Events for real-time dashboards and alerting." }
+
+agents:
+  - id: b-agent
+    name: Questions on the warehouse
+    type: Data agent
+    summary: Serves warehouse and lakehouse data to business users in natural language.
+    stages: [[warehouse, lakehouse], [dataagent]]
+
+use_cases:
+  - id: b-incr
+    name: Incremental load with watermarks
+    area: Data pipeline
+    summary: Lookups read the old and new watermark, a copy activity moves changed rows, and a stored procedure saves the new watermark.
+    stages: [[b-sqldw], [pipeline], [warehouse], [semanticmodel], [c-pbi]]
+  - id: b-repl
+    name: Replicate SQL Server
+    area: Ingestion
+    summary: Mirroring replicates SQL Server continuously. Copy jobs handle batch and incremental copies without pipelines.
+    stages: [[b-sqldw], [mirroring, copyjob], [warehouse, lakehouse], [semanticmodel], [c-pbi]]
+  - id: b-rt
+    name: Real-time CDC
+    area: Ingestion
+    summary: Eventstream reads SQL Server change data capture for real-time dashboards and alerts.
+    stages: [[b-sqldw, b-streams], [eventstream], [eventhouse], [kql]]
+  - id: b-xform
+    name: Transform for BI
+    area: Transform
+    summary: Dataflows for low-code transformations, notebooks for large data in production, and materialized lake views to precompute results.
+    stages: [[warehouse, lakehouse], [dataflow, notebook, mlv], [semanticmodel], [directlake], [c-pbi]]
+
+notes:
+  pipeline: "Metadata-driven framework that loads only changed rows per table using a watermark."
+  warehouse: "Final store for the dimensional model behind the enterprise semantic model."
+  semanticmodel: "Combines an enterprise model with BI semantic models. Import, DirectQuery, composite, or Direct Lake."
+  directlake: "Recommended for larger datasets to reduce load on the capacity."
+  mlv: "Precompute and store results so DirectQuery reports run faster."
+  olsecurity: "Permissions inherit from workspace to item to folder."
+  purview: "Sensitivity labels follow the data from source to business user."
+  z-foundry: "Enrich phase: some data goes to Foundry or Azure Machine Learning models."

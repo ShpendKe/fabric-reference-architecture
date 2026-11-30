@@ -1,0 +1,59 @@
+id: data-warehouse
+name: Data warehousing & analytics
+kind: reference
+description: A SQL-first platform. Data lands in a Fabric warehouse, stored procedures transform it, and Power BI reads curated tables with Direct Lake.
+source:
+  title: Data warehousing and analytics in Microsoft Fabric
+  url: https://learn.microsoft.com/azure/architecture/example-scenario/data/data-warehouse
+panel_title: Data flows
+use_case_label: Paths from the article
+
+scope: [copyjob, pipeline, dataflow, mirroring, openmirroring, shortcut, gateway, copilot, catalog, purview, domains, lineage, warehouse, lakehouse, sqlendpoint, semanticmodel, directlake, c-pbi, z-entra, z-kv, z-git, z-cap, z-adls, adf, z-dbx]
+
+sources:
+  - group: Operational
+    items:
+      - { id: w-azsql, name: Azure SQL Database, sub: Transactional data, icon: db, mode: [cdc, batch], interval: Near real time, ingest: [mirroring, pipeline], summary: "Ingested by pipelines or replicated through mirroring." }
+      - { id: w-onprem, name: On-premises systems, sub: Databases and files, icon: db, mode: [batch], interval: Scheduled, ingest: [copyjob, pipeline], via: [gateway], summary: "Reached through the on-premises data gateway." }
+      - { id: w-other, name: Unsupported databases, sub: Through partner tools, icon: db, mode: [cdc], interval: Near real time, ingest: [openmirroring], summary: "Open mirroring extends mirroring to sources that aren't natively supported." }
+  - group: Business apps
+    items:
+      - { id: w-d365, name: Dynamics 365, sub: HR, finance, procurement, inventory, icon: erp, mode: [batch], interval: Scheduled, ingest: [copyjob, pipeline, dataflow], summary: "ERP data for the incentive program analytics in the article." }
+  - group: Files & other clouds
+    items:
+      - { id: w-files, name: Files in Azure storage, sub: CSV, JSON, Parquet in ADLS or Blob, icon: file, mode: [batch], interval: Scheduled or always current, ingest: [pipeline, shortcut], summary: "Batch-loaded with COPY INTO or OPENROWSET, or exposed through shortcuts." }
+      - { id: w-clouds, name: AWS and Google Cloud, sub: S3 and Cloud Storage, icon: layers, mode: [batch], interval: Always current, ingest: [shortcut], summary: "Read in place through shortcuts instead of copying." }
+
+agents: []
+
+use_cases:
+  - id: w-load
+    name: Load and transform in SQL
+    area: Step 1 to 4
+    summary: Data Factory and T-SQL load a landing warehouse. Stored procedures build curated tables. Power BI reads them with Direct Lake.
+    stages: [[w-onprem, w-d365, w-files], [copyjob, pipeline, dataflow], [warehouse], [semanticmodel], [directlake], [c-pbi]]
+  - id: w-mirror
+    name: Join mirrored data
+    area: Step 1, 3
+    summary: Mirrored tables appear through a SQL analytics endpoint. The warehouse joins them with cross-database queries.
+    stages: [[w-azsql, w-other], [mirroring, openmirroring], [sqlendpoint], [warehouse], [semanticmodel], [c-pbi]]
+  - id: w-short
+    name: Query data in place
+    area: Step 1
+    summary: Shortcuts to external Delta tables sit in a lakehouse. The warehouse queries them through its SQL analytics endpoint.
+    stages: [[w-files, w-clouds], [shortcut], [lakehouse], [sqlendpoint], [warehouse]]
+  - id: w-gov
+    name: Govern and discover
+    area: Step 5
+    summary: Purview and the OneLake catalog add discovery, lineage, endorsement, and sensitivity labels.
+    stages: [[warehouse, semanticmodel], [catalog, lineage, purview], [c-pbi]]
+
+notes:
+  warehouse: "Landing and curated layers. Stored procedures transform landed data into reporting tables."
+  sqlendpoint: "Lets the warehouse join mirrored and shortcut data. It must be in the same workspace as the warehouse."
+  copyjob: "Simple source-to-destination loads, including incremental copy when mirroring isn't an option."
+  dataflow: "Low-code cleanup and reshaping before data lands in the warehouse."
+  directlake: "Reads curated warehouse data straight from OneLake. Direct Lake on SQL can fall back to DirectQuery."
+  copilot: "Drafts, explains, and debugs T-SQL in the warehouse."
+  adf: "Alternative: keep existing Azure Data Factory pipelines, for example for the SSIS integration runtime."
+  z-dbx: "Alternative: transform in Azure Databricks and surface results through shortcuts or mirrored Unity Catalog."

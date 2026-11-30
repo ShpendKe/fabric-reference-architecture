@@ -150,10 +150,10 @@ function renderUseCases() {
   const card = (u, agent) => `<button class="uc-card ${agent ? "agent" : ""} ${state.sel === u.id ? "on" : ""}" data-uc="${esc(u.id)}">
     <span class="ar">${esc(agent ? u.type : u.area)}</span><span class="nm">${esc(u.name)}</span><span class="sm">${esc(u.summary)}</span></button>`;
   const a = state.arch;
-  return panel("p-uc", "Agents & business use cases", "target",
-    `<div class="uc-wrap">
-      <div><div class="grp-name">Fabric agents</div><div class="uc-grid agents">${a.agents.map((u) => card(u, true)).join("")}</div></div>
-      <div><div class="grp-name">Use cases</div><div class="uc-grid">${a.use_cases.map((u) => card(u, false)).join("")}</div></div>
+  return panel("p-uc", a.panel_title || "Agents & business use cases", "target",
+    `<div class="uc-wrap ${a.agents.length ? "" : "no-agents"}">
+      ${a.agents.length ? `<div><div class="grp-name">Fabric agents</div><div class="uc-grid agents">${a.agents.map((u) => card(u, true)).join("")}</div></div>` : ""}
+      <div><div class="grp-name">${esc(a.use_case_label || "Use cases")}</div><div class="uc-grid">${a.use_cases.map((u) => card(u, false)).join("")}</div></div>
     </div>`, "Select one to trace its path");
 }
 
@@ -201,6 +201,15 @@ function pathIds(u) {
   u.stages[0].forEach((id) => (get(id)?.item.via || []).forEach((v) => ids.add(v)));
   return ids;
 }
+// Ids that belong to a reference architecture. Null for industry examples, where everything is in scope.
+function archScope() {
+  const a = state.arch;
+  if (!a.scope) return null;
+  const ids = new Set(a.scope);
+  a.sources.forEach((g) => g.items.forEach((i) => { ids.add(i.id); (i.via || []).forEach((v) => ids.add(v)); }));
+  a.agents.concat(a.use_cases).forEach((u) => u.stages.flat().forEach((x) => ids.add(x)));
+  return ids;
+}
 function applyFocus() {
   const u = selected();
   const canvas = $("#canvas");
@@ -208,13 +217,16 @@ function applyFocus() {
   canvas.classList.toggle("team-focus", !!u?.uses);
   const ids = u ? pathIds(u) : null;
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("on", !!ids && ids.has(el.dataset.id)));
+  const scope = archScope();
+  canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("oos", !!scope && !scope.has(el.dataset.id) && get(el.dataset.id)?.kind !== "team"));
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
   renderPathbar(u);
 }
 function renderPathbar(u) {
   const bar = $("#pathbar");
   if (!u) {
-    bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>`;
+    const src = state.arch.source;
+    bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>${src ? `<a class="based-on" href="${esc(src.url)}" target="_blank" rel="noopener">Based on: ${esc(src.title)} ↗</a>` : ""}`;
     return;
   }
   if (u.uses) {
@@ -341,13 +353,13 @@ function showItem(id) {
   const back = state.back ? '<button class="back" data-glossary>← Glossary</button>' : "";
   const it = e.item;
   const ucs = usedIn(id);
-  const ucHtml = ucs.length ? `<h4>In these ${esc(state.arch.name.toLowerCase())} paths</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : "";
+  const ucHtml = ucs.length ? `<h4>Paths in ${esc(state.arch.name)}</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : "";
   const learn = it.learn ? `<h4>Learn more</h4><p><a href="${esc(it.learn)}" target="_blank" rel="noopener">Microsoft Learn ↗</a></p>` : "";
   const pv = it.preview ? ` <span class="pv">Preview</span>` : "";
   if (e.kind === "source") {
     openDrawer(`<span class="kicker">Source · ${esc(e.group)}</span><h3>${esc(it.name)}</h3><p>${esc(it.summary)}</p>
       <h4>Data out</h4><dl><dt>System</dt><dd>${esc(it.sub)}</dd><dt>Mode</dt><dd>${esc((it.mode || []).join(", "))}</dd>
-      <dt>Volume</dt><dd>${esc(it.volume)}</dd><dt>Interval</dt><dd>${esc(it.interval)}</dd></dl>
+      ${it.volume ? `<dt>Volume</dt><dd>${esc(it.volume)}</dd>` : ""}${it.interval ? `<dt>Interval</dt><dd>${esc(it.interval)}</dd>` : ""}</dl>
       <h4>Lands in Fabric via</h4><div class="links">${linkBtns(it.ingest || [])}</div>
       ${it.via ? `<h4>Helped by</h4><div class="links">${linkBtns(it.via)}</div>` : ""}${ucHtml}`, "var(--p-sources)");
     return;
@@ -360,7 +372,7 @@ function showItem(id) {
   const tabs = [];
   if (x.example) tabs.push(["Example", `<p>${esc(x.example)}</p>`]);
   if (x.code) tabs.push(["Code", `<div class="code"><span class="lang">${esc(x.code.lang)}</span><pre><code>${esc(x.code.text.trimEnd())}</code></pre><button class="copy" data-copy>Copy</button></div>`]);
-  if (note) tabs.push([`In ${state.arch.name.toLowerCase()}`, `<p>${esc(note)}</p>`]);
+  if (note) tabs.push([`In ${state.arch.name}`, `<p>${esc(note)}</p>`]);
   if (it.summary && x.plain) tabs.push(["Details", `<p>${esc(it.summary)}</p>`]);
   const tabHtml = tabs.length ? `<div class="tabs" role="tablist">${tabs.map(([t], i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${esc(t)}</button>`).join("")}</div>
     ${tabs.map(([, h], i) => `<div class="tabp" data-p="${i}" ${i ? "hidden" : ""}>${h}</div>`).join("")}` : "";
@@ -369,7 +381,12 @@ function showItem(id) {
   const teamHtml = teams.length ? `<h4>Used by</h4><div class="links">${teams.map((t) => `<button data-team="${esc(t.id)}">${esc(t.name)}</button>`).join("")}</div>` : "";
   openDrawer(`${back}<span class="kicker">${esc(wl || e.group)}</span><h3>${esc(it.name)}${pv}</h3>
     ${x.plain ? `<p class="plain">${esc(x.plain)}</p>` : it.summary ? `<p class="plain">${esc(it.summary)}</p>` : ""}
-    ${flow}${deep}${tabHtml ? `<h4>Examples & context</h4>${tabHtml}` : ""}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+    ${scopeNote(id)}${flow}${deep}${tabHtml ? `<h4>Examples & context</h4>${tabHtml}` : ""}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+}
+function scopeNote(id) {
+  const scope = archScope();
+  if (!scope || scope.has(id)) return "";
+  return `<p class="oos-note">Not part of the ${esc(state.arch.name)} reference architecture. Shown for context.</p>`;
 }
 // Deeper sections from details.yaml: fact sheet, how it works, when to use, tips and pitfalls.
 function detailHtml(id, it, wl) {
@@ -423,7 +440,7 @@ function showTeam(id) {
   openDrawer(`<span class="kicker">Team · ${esc(get(id).group)}</span><h3>${esc(t.name)}</h3><p class="plain">${esc(t.summary || "")}</p>
     <p class="hint-line">Their components are highlighted on the map.</p>
     ${Object.entries(byKind).map(([k, ids]) => `<h4>${esc(k)}</h4><div class="links">${linkBtns(ids)}</div>`).join("")}
-    ${ucs.length ? `<h4>Involved in these ${esc(state.arch.name.toLowerCase())} paths</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : ""}`, "var(--p-teams)");
+    ${ucs.length ? `<h4>Paths in ${esc(state.arch.name)}</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : ""}`, "var(--p-teams)");
 }
 
 /* ---------- Medallion demo ---------- */
@@ -596,7 +613,9 @@ async function init() {
     state.details = details || {};
     readParams();
     if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
-    $("#industry").innerHTML = manifest.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+    const opt = (m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`;
+    const groupsOrder = [...new Set(manifest.map((m) => m.group || ""))];
+    $("#industry").innerHTML = groupsOrder.map((g) => g ? `<optgroup label="${esc(g)}">${manifest.filter((m) => m.group === g).map(opt).join("")}</optgroup>` : manifest.filter((m) => !m.group).map(opt).join("")).join("");
     $("#industry").value = state.industry;
     await loadIndustry();
     if (document.fonts) document.fonts.ready.then(fit);
