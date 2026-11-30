@@ -65,7 +65,7 @@ Select a component to read a plain-language explanation, an input and output flo
 1. Copy `app/architectures/retail.yaml` to a new file and change the `id`.
 2. Fill in:
    - `sources`: groups of systems with `mode`, `volume`, `interval`, `ingest` (Fabric ingest item ids), and optional `via` (external ingestion ids)
-   - `agents` and `use_cases`: each has `stages`, a list of steps where every step is a list of ids
+   - `agents` and `use_cases`: each has `stages`, a list of steps where every step is a list of ids. Add `medallion: true` when the path refines data through bronze, silver, and gold. Medallion is an optional pattern, so other paths leave it dim
    - `consumers_extra`: optional industry-specific consumers
    - `notes`: one line per Fabric item that explains its role in this industry
 3. Add the file to `app/architectures/manifest.json` with a `group`.

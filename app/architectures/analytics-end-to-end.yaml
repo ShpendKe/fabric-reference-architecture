@@ -49,6 +49,7 @@ use_cases:
     area: Semi-structured
     summary: Files land in bronze. Spark flattens JSON and XML, dataflows clean it, and gold serves Power BI.
     stages: [[e-files, e-cloudstore], [pipeline, shortcut], [lakehouse], [notebook, dataflow], [directlake], [c-pbi]]
+    medallion: true
   - id: e-rt
     name: Streaming analytics
     area: Streaming

@@ -52,11 +52,13 @@ use_cases:
     area: Wealth & retail
     summary: One view of client, products, interactions, and value for advisors.
     stages: [[core, crm, lending], [mirroring, shortcut], [lakehouse], [notebook, mlv], [semanticmodel], [c-pbi]]
+    medallion: true
   - id: risk
     name: Risk & regulatory reporting
     area: Finance
     summary: Traceable figures from source to report, with lineage and sensitivity labels.
     stages: [[core, gl, market], [mirroring, pipeline, shortcut], [lakehouse, warehouse], [dbt], [semanticmodel], [c-pbi, c-excel]]
+    medallion: true
   - id: aml
     name: AML network analysis
     area: Compliance

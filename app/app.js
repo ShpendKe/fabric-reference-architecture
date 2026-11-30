@@ -141,7 +141,7 @@ function renderPlatform() {
   const sec = (key, cls, n = 0, cols = "one") => `<div class="sec ${cls}">${head(key, n)}${tiles(P[key].items, cols)}</div>`;
   const s = P.store;
   const store = `<div class="sec store">${head("store", 2)}${tiles(s.items)}
-    <div class="medallion">${s.medallion.map((m, i) => `${i ? '<span class="to">↓</span>' : ""}<button class="medal ${m.name.toLowerCase()}" data-medal="${i}" title="See an example"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></button>`).join("")}</div>
+    <div class="medallion"><div class="med-label">Medallion · optional pattern</div>${s.medallion.map((m, i) => `${i ? '<span class="to">↓</span>' : ""}<button class="medal ${m.name.toLowerCase()}" data-medal="${i}" title="See an example"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></button>`).join("")}</div>
     <div class="chips">${s.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div></div>`;
   const serve = `<div class="sec serve">${head("serve", 4)}${P.serve.groups.map((g) =>
     `<div class="grp"><div class="grp-name">${esc(g.group)}</div>${tiles(g.items, "")}</div>`).join("")}</div>`;
@@ -229,7 +229,8 @@ function applyFocus() {
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("on", !!ids && ids.has(el.dataset.id)));
   const store = u?.stages ? onelakeIds(u) : [];
   canvas.querySelector(".sec.store")?.classList.toggle("on", store.length > 0);
-  canvas.querySelector(".medallion")?.classList.toggle("on", store.includes("lakehouse"));
+  // Medallion is an optional pattern: only paths that refine data through layers light it up
+  canvas.querySelector(".medallion")?.classList.toggle("on", !!u?.medallion);
   const scope = archScope();
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("oos", !!scope && !scope.has(el.dataset.id) && get(el.dataset.id)?.kind !== "team"));
   // Governance and Copilot apply to every path. Tiles in use stay lit while a path is selected.

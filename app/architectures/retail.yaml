@@ -62,6 +62,7 @@ use_cases:
     area: Marketing
     summary: One view of customer, channel, and value for targeted campaigns.
     stages: [[loyalty, oms, pos, retailmedia], [shortcut, mirroring, pipeline], [lakehouse, warehouse], [mlv, dbt], [semanticmodel], [c-pbi, c-share]]
+    medallion: true
   - id: voc
     name: Voice of the customer
     area: Customer service
