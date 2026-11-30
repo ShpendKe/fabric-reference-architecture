@@ -46,7 +46,7 @@ Example: `?industry=banking&view=simple&uc=fraud&theme=dark`
 The page follows the shape of an interactive reference architecture poster:
 
 - **Sources** by data type (structured, semi-structured, unstructured, streaming and IoT, external, industry standards), with **External ingestion** helpers below them
-- **Agents & business use cases** across the full width at the top, because each one spans sources, Fabric, and consumers
+- **Agents & business use cases** across the full width at the top, because each one spans sources, Fabric, and consumers. **Teams & personas** sit above them as a filter row. Teams are the people who build and use the platform, not a step in the data flow
 - **Microsoft Fabric** in the center, as phases from left to right like the Microsoft reference architectures:
   1. **Ingest:** mirroring, shortcuts, copy jobs, pipelines, and streaming
   2. **Store · OneLake:** lakehouse, warehouse, eventhouse, SQL database, and Cosmos DB, with the medallion layers and open formats
@@ -54,10 +54,10 @@ The page follows the shape of an interactive reference architecture poster:
   4. **Serve:** business context (Fabric IQ), agents, endpoints, and actions
 - **Govern & secure** and **Copilot** as a band under all phases, because they apply to every path. Components in use stay visible while a path is selected. The same applies to Microsoft Entra ID, which every Fabric tenant uses, and to the Operate group (infrastructure as code, Git and deployment pipelines, workspace monitoring, capacity metrics). In a reference architecture, operations the article does not name show as recommended (dashed) instead of out of scope
 - **Consumers** on the right. Business users reach data through Serve. Technical teams work in Process and Store directly
-- **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
+- **Azure & integrations** at the bottom
 
 Select a use case or agent to highlight its path and draw the flow from source to consumer. The bar under the header lists the steps and the description in both views. Select a step there to open that component's details. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the Store · OneLake phase lights up, and mirroring or shortcuts show a dashed line into OneLake. Animations are off when the system asks for reduced motion.
-Select a team to highlight the components that role works with.
+Select a team to highlight the components that role works with and the paths it takes part in. The bar under the header lists the components and the team's description.
 
 ## Quality lens
 

@@ -158,11 +158,15 @@ function renderUseCases() {
   const card = (u, agent) => `<button class="uc-card ${agent ? "agent" : ""} ${state.sel === u.id ? "on" : ""}" data-uc="${esc(u.id)}">
     <span class="ar">${esc(agent ? u.type : u.area)}</span><span class="nm">${esc(u.name)}</span><span class="sm">${esc(u.summary)}</span></button>`;
   const a = state.arch;
+  // Teams & personas work as a filter: select one to see its components and the paths it takes part in
+  const teams = `<div class="team-row"><span class="team-lbl">Teams & personas</span>${state.plat.teams.map((g) =>
+    `<span class="team-grp"><span class="team-g">${esc(g.group)}</span>${g.items.map((t) =>
+      `<button class="team-chip ${state.sel === t.id ? "on" : ""}" data-team="${esc(t.id)}" title="${esc(t.summary || "")}" aria-pressed="${state.sel === t.id}">${esc(t.name)}</button>`).join("")}</span>`).join("")}</div>`;
   return panel("p-uc", a.panel_title || "Agents & business use cases", "target",
-    `<div class="uc-wrap ${a.agents.length ? "" : "no-agents"}">
+    `${teams}<div class="uc-wrap ${a.agents.length ? "" : "no-agents"}">
       ${a.agents.length ? `<div><div class="grp-name">Fabric agents</div><div class="uc-grid agents">${a.agents.map((u) => card(u, true)).join("")}</div></div>` : ""}
       <div><div class="grp-name">${esc(a.use_case_label || "Use cases")}</div><div class="uc-grid">${a.use_cases.map((u) => card(u, false)).join("")}</div></div>
-    </div>`, "Select one to trace its path");
+    </div>`, "Select a team or a path");
 }
 
 function render() {
@@ -176,7 +180,6 @@ function render() {
     renderUseCases(),
     renderPlatform(),
     panel("p-cons", "Consumers", "share", groups(cons, "one"), "Every path keeps permissions"),
-    panel("p-teams", "Teams & personas", "users", groups(P.teams), "Who builds and uses it"),
     panel("p-cloud", "Azure & integrations", "cloud", `<div class="tiles three" style="gap:14px">${P.cloud.map((g) =>
       `<div class="grp"><div class="grp-name">${esc(g.group)}</div><div class="tiles one">${g.items.map((i) => tile(i)).join("")}</div></div>`).join("")}</div>`),
     `<svg class="wires" id="wires" aria-hidden="true"><defs>
@@ -253,7 +256,11 @@ function applyFocus() {
   });
   canvas.querySelector(".xc-band")?.classList.toggle("on", !!u?.stages);
   canvas.querySelector(".p-cloud")?.classList.toggle("xc-on", !!u?.stages);
-  canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
+  canvas.querySelectorAll(".uc-card").forEach((el) => {
+    el.classList.toggle("on", el.dataset.uc === state.sel);
+    el.classList.toggle("rel", !!u?.uses && !!get(el.dataset.uc)?.item.stages.flat().some((x) => u.uses.includes(x)));
+  });
+  canvas.querySelectorAll(".team-chip").forEach((el) => { el.classList.toggle("on", el.dataset.team === state.sel); el.setAttribute("aria-pressed", el.dataset.team === state.sel); });
   // Quality lens: components that contribute to a selected Well-Architected pillar get one dot per pillar
   const qs = pillars();
   canvas.classList.toggle("lens", qs.length > 0);
@@ -287,7 +294,7 @@ function renderPathbar(u) {
     return;
   }
   if (u.uses) {
-    bar.innerHTML = `<span class="uc-name">${esc(u.name)} work with:</span><span class="step">${u.uses.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span><button class="clear" data-uc="">Clear</button>`;
+    bar.innerHTML = `<span class="uc-name">${esc(u.name)} work with:</span><span class="step">${u.uses.filter((id) => get(id)).map((id) => `<button class="pill" data-open="${esc(id)}">${esc(get(id).item.name)}</button>`).join("")}</span><button class="clear" data-uc="">Clear</button>${u.summary ? `<span class="uc-sum">${esc(u.summary)} Paths they take part in stay bright.</span>` : ""}`;
     return;
   }
   const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<button class="pill" data-open="${esc(id)}">${esc(get(id)?.item.name || id)}</button>`).join("")}${s.some((id) => ONELAKE.includes(id)) ? '<span class="ol-tag">in OneLake</span>' : ""}${s.includes("lakehouse") && u.medallion ? `<span class="ol-tag">${esc(medLabel(u.medallion))}</span>` : ""}</span>`);
@@ -466,7 +473,6 @@ function showItem(id) {
       ${it.via ? `<h4>Helped by</h4><div class="links">${linkBtns(it.via)}</div>` : ""}${ucHtml}`, "var(--p-sources)");
     return;
   }
-  if (e.kind === "team") { showTeam(id); return; }
   const note = state.arch.notes?.[id];
   const wl = it.wl ? state.plat.workloads[it.wl]?.name : "";
   const x = state.explain.items?.[id] || {};
@@ -567,23 +573,6 @@ function goStep(st, to) {
   st.querySelector(".step-n").textContent = `${at + 1} / ${n}`;
 }
 const teamsUsing = (id) => state.plat.teams.flatMap((g) => g.items).filter((t) => (t.uses || []).includes(id));
-function showTeam(id) {
-  const t = get(id)?.item;
-  if (!t) return;
-  const byKind = {};
-  (t.uses || []).forEach((u) => {
-    const e = get(u);
-    if (!e) return;
-    const k = e.kind === "plat" ? "In Fabric" : e.kind === "cons" ? "Consumes through" : "Around Fabric";
-    (byKind[k] ||= []).push(u);
-  });
-  const ucs = state.arch.agents.concat(state.arch.use_cases).filter((u) => u.stages.flat().some((x) => (t.uses || []).includes(x)));
-  openDrawer(`<span class="kicker">Team · ${esc(get(id).group)}</span><h3>${esc(t.name)}</h3><p class="plain">${esc(t.summary || "")}</p>
-    <p class="hint-line">Their components are highlighted on the map.</p>
-    ${Object.entries(byKind).map(([k, ids]) => `<h4>${esc(k)}</h4><div class="links">${linkBtns(ids)}</div>`).join("")}
-    ${ucs.length ? `<h4>Paths in ${esc(state.arch.name)}</h4><div class="links">${ucs.map((u) => `<button data-uc="${esc(u.id)}">${esc(u.name)}</button>`).join("")}</div>` : ""}`, "var(--p-teams)");
-}
-
 /* ---------- Medallion demo ---------- */
 function showMedallion(i = 0) {
   const d = state.explain.medallion_demo;
@@ -698,9 +687,10 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (b.dataset.team) {
-    select(b.dataset.team);
-    state.back = false;
-    showTeam(b.dataset.team);
+    // Teams have no details panel: the map and the path bar show what they work with
+    const id = b.dataset.team, inDrawer = !!b.closest(".drawer");
+    select(id === state.sel && !inDrawer ? null : id);
+    if (inDrawer) closeDrawer();
     return;
   }
   if ("uc" in b.dataset) {
@@ -720,12 +710,6 @@ document.addEventListener("click", (e) => {
   if (b.dataset.id) {
     state.back = false;
     const id = b.dataset.id;
-    if (get(id)?.kind === "team") {
-      const on = state.sel !== id;
-      select(on ? id : null);
-      if (on) showTeam(id); else closeDrawer();
-      return;
-    }
     showItem(id);
   }
 });
