@@ -65,7 +65,7 @@ The **Quality lens** chips under the header apply one or more pillars of the [Az
 
 - Components that contribute get one colored dot per selected pillar, the rest dim.
 - The details panel lists the platform settings that have no tile of their own (capacity, workspaces, tenant), the tradeoffs, and for a Microsoft reference architecture the considerations from its article.
-- Every component's details show how it supports each pillar and what to configure, with a Microsoft Learn link.
+- Every component's details show how it supports each pillar and what to configure, with a Microsoft Learn link. With pillars selected, the details show only those pillars. Without a selection, they show all of them.
 
 The content lives in `app/waf.yaml`. Reference architectures add the article's considerations under `waf`, keyed by pillar id.
 

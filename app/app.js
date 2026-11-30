@@ -451,6 +451,7 @@ const linkBtns = (ids) => ids.map((id) => `<button data-open="${esc(id)}">${esc(
 function showItem(id) {
   const e = get(id);
   if (!e) return;
+  state.openId = id;
   const back = state.back ? '<button class="back" data-glossary>← Glossary</button>' : "";
   const it = e.item;
   const ucs = usedIn(id);
@@ -495,12 +496,12 @@ function renderQbar() {
 const learnLink = (url, label = "Microsoft Learn") => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : "";
 // How a component supports each Well-Architected pillar. The active lens comes first.
 function qualityHtml(id) {
-  const list = (state.waf.pillars || []).filter((p) => p.items?.[id]);
+  // With pillars selected, show only those. Without a selection, show every pillar.
+  const list = (state.qs.length ? pillars() : state.waf.pillars || []).filter((p) => p.items?.[id]);
   if (!list.length) return "";
-  list.sort((a, b) => state.qs.includes(b.id) - state.qs.includes(a.id));
   return `<h4>Quality · Well-Architected</h4>${list.map((p) => {
     const x = p.items[id];
-    return `<div class="q-item ${state.qs.includes(p.id) ? "on" : ""}" style="--qc:${p.color}"><b>${esc(p.name)}</b><p>${esc(x.how)}</p>
+    return `<div class="q-item" style="--qc:${p.color}"><b>${esc(p.name)}</b><p>${esc(x.how)}</p>
       ${x.config?.length ? `<ul>${x.config.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${x.learn ? `<p class="q-src">${learnLink(x.learn)}</p>` : ""}</div>`;
   }).join("")}`;
 }
@@ -660,7 +661,11 @@ document.addEventListener("click", (e) => {
     state.qs = !id ? [] : state.qs.includes(id) ? state.qs.filter((x) => x !== id) : state.qs.concat(id);
     applyFocus();
     writeParams();
-    if ($("#drawer").classList.contains("open") && $("#drawer-body .q-pillar")) state.qs.length ? showQuality() : closeDrawer();
+    // Keep an open details panel in sync with the selected pillars
+    if ($("#drawer").classList.contains("open")) {
+      if ($("#drawer-body .q-pillar")) state.qs.length ? showQuality() : closeDrawer();
+      else if (state.openId && $("#drawer-body .q-item, #drawer-body h3")) showItem(state.openId);
+    }
     return;
   }
   if (b.dataset.zoom !== undefined) {
