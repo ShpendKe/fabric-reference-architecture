@@ -373,3 +373,20 @@ button.medal:hover { border-color: #0f8f7e; }
 .wires .pkt.ol { fill: #0f8f7e; filter: drop-shadow(0 0 4px #0f8f7e); }
 .pathbar .ol-tag { font-size: 10.5px; font-weight: 700; color: #0f8f7e; border: 1px dashed #0f8f7e; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .canvas.focus .sec.store.on { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, #0f8f7e 35%, transparent); } }
+
+/* Quality lens (Well-Architected) */
+.canvas.lens:not(.focus) .tile:not(.qhit) { opacity: .25; }
+.tile.qhit { position: relative; border-color: var(--qc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--qc) 28%, transparent); }
+.tile.qhit::after { content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--qc); border: 2px solid var(--surface); }
+.pathbar .q-chip { font-weight: 700; font-size: 12px; color: #fff; background: var(--qc); border-radius: 999px; padding: 2px 10px; flex: none; }
+.pathbar .q-open { margin-left: auto; flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 3px 11px; cursor: pointer; font: inherit; font-size: 12px; color: inherit; }
+.pathbar .q-open:hover { border-color: var(--accent); }
+.drawer .q-item { border-left: 3px solid var(--qc); padding: 2px 0 2px 10px; margin: 8px 0; }
+.drawer .q-item.on { background: color-mix(in srgb, var(--qc) 8%, transparent); border-radius: 0 6px 6px 0; }
+.drawer .q-item b { color: var(--qc); }
+.drawer .q-item p { margin: 2px 0; }
+.drawer .q-item ul, .drawer .q-notes { margin: 4px 0; padding-left: 18px; }
+.drawer .q-notes li, .drawer .q-item li { margin: 3px 0; }
+.drawer .q-notes.trade li::marker { content: "⇄  "; }
+.drawer .q-src { font-size: 12px; color: var(--muted); }
+.quality select { max-width: 190px; }

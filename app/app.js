@@ -63,7 +63,7 @@ const ICONS = {
 const icon = (name, cls = "") =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.app}</svg>`;
 
-const state = { manifest: [], plat: null, explain: {}, details: {}, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
+const state = { manifest: [], plat: null, explain: {}, details: {}, waf: {}, q: null, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -102,6 +102,7 @@ function readParams() {
   state.industry = p.get("industry") || state.manifest[0].id;
   state.view = p.get("view") === "simple" ? "simple" : "detailed";
   state.sel = p.get("uc");
+  state.q = p.get("q");
   const t = p.get("theme");
   if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
 }
@@ -110,6 +111,7 @@ function writeParams() {
   p.set("industry", state.industry);
   p.set("view", state.view);
   if (state.sel) p.set("uc", state.sel);
+  if (state.q) p.set("q", state.q);
   const t = document.documentElement.dataset.theme;
   if (t) p.set("theme", t);
   history.replaceState(null, "", `?${p}`);
@@ -252,12 +254,25 @@ function applyFocus() {
   canvas.querySelector(".xc-band")?.classList.toggle("on", !!u?.stages);
   canvas.querySelector(".p-cloud")?.classList.toggle("xc-on", !!u?.stages);
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
+  // Quality lens: components that contribute to the selected Well-Architected pillar get a badge
+  const q = pillar();
+  canvas.classList.toggle("lens", !!q);
+  if (q) canvas.style.setProperty("--qc", q.color);
+  canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("qhit", !!q?.items?.[el.dataset.id]));
   renderPathbar(u);
 }
 const cap = (x) => x[0].toUpperCase() + x.slice(1);
 const medLabel = (list) => list.map((x) => x.endsWith("?") ? `${cap(x.slice(0, -1))} (optional)` : cap(x)).join(" → ");
 function renderPathbar(u) {
   const bar = $("#pathbar");
+  const q = pillar();
+  if (!u && q) {
+    const n = Object.keys(q.items || {}).filter((id) => get(id)).length;
+    const notes = state.arch.waf?.[q.id]?.length || 0;
+    bar.innerHTML = `<span class="q-chip" style="--qc:${q.color}">${esc(q.name)}</span><span class="lead">${esc(q.summary)}</span>
+      <button class="q-open" data-quality>${n} components${notes ? ` · ${notes} ${notes === 1 ? "note" : "notes"} from the article` : ""} · details</button>`;
+    return;
+  }
   if (!u) {
     const src = state.arch.source;
     bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>${src ? `<a class="based-on" href="${esc(src.url)}" target="_blank" rel="noopener">Based on: ${esc(src.title)} ↗</a>` : ""}`;
@@ -459,7 +474,33 @@ function showItem(id) {
   const teamHtml = teams.length ? `<h4>Used by</h4><div class="links">${teams.map((t) => `<button data-team="${esc(t.id)}">${esc(t.name)}</button>`).join("")}</div>` : "";
   openDrawer(`${back}<span class="kicker">${esc(wl || e.group)}</span><h3>${esc(it.name)}${pv}</h3>
     ${x.plain ? `<p class="plain">${esc(x.plain)}</p>` : it.summary ? `<p class="plain">${esc(it.summary)}</p>` : ""}
-    ${scopeNote(id)}${flow}${deep}${tabHtml ? `<h4>Examples & context</h4>${tabHtml}` : ""}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+    ${scopeNote(id)}${flow}${deep}${qualityHtml(id)}${tabHtml ? `<h4>Examples & context</h4>${tabHtml}` : ""}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
+}
+const pillar = () => state.waf.pillars?.find((p) => p.id === state.q) || null;
+const learnLink = (url, label = "Microsoft Learn") => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : "";
+// How a component supports each Well-Architected pillar. The active lens comes first.
+function qualityHtml(id) {
+  const list = (state.waf.pillars || []).filter((p) => p.items?.[id]);
+  if (!list.length) return "";
+  list.sort((a, b) => (b.id === state.q) - (a.id === state.q));
+  return `<h4>Quality · Well-Architected</h4>${list.map((p) => {
+    const x = p.items[id];
+    return `<div class="q-item ${p.id === state.q ? "on" : ""}" style="--qc:${p.color}"><b>${esc(p.name)}</b><p>${esc(x.how)}</p>
+      ${x.config?.length ? `<ul>${x.config.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${x.learn ? `<p class="q-src">${learnLink(x.learn)}</p>` : ""}</div>`;
+  }).join("")}`;
+}
+function showQuality() {
+  const q = pillar();
+  if (!q) return;
+  state.back = false;
+  const a = state.arch, notes = a.waf?.[q.id] || [];
+  const comps = Object.keys(q.items || {}).filter((id) => get(id));
+  openDrawer(`<span class="kicker">Quality lens · Well-Architected</span><h3>${esc(q.name)}</h3><p class="plain">${esc(q.summary)}</p>
+    ${notes.length ? `<h4>In ${esc(a.name)}</h4><ul class="q-notes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>${a.source ? `<p class="q-src">From the article: ${learnLink(a.source.url, a.source.title)}</p>` : ""}` : ""}
+    <h4>Components that contribute</h4><div class="links">${linkBtns(comps)}</div>
+    <h4>Platform settings</h4>${(q.platform || []).map((x) => `<div class="q-item" style="--qc:${q.color}"><b>${esc(x.area)}</b><p>${esc(x.text)}</p>${x.learn ? `<p class="q-src">${learnLink(x.learn)}</p>` : ""}</div>`).join("")}
+    ${q.tradeoffs?.length ? `<h4>Tradeoffs</h4><ul class="q-notes trade">${q.tradeoffs.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <h4>Learn more</h4><p>${learnLink(q.learn, `Well-Architected: ${q.name} for Fabric`)}</p>`, q.color);
 }
 function scopeNote(id) {
   const scope = archScope();
@@ -594,6 +635,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("button, .tile");
   if (!b) return;
   if (b.dataset.view) { state.view = b.dataset.view; render(); return; }
+  if ("quality" in b.dataset) { showQuality(); return; }
   if (b.dataset.zoom !== undefined) {
     const z = Number(b.dataset.zoom);
     state.zoom = z === 0 ? 0 : state.zoom + z;
@@ -665,6 +707,12 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 window.addEventListener("resize", () => requestAnimationFrame(fit));
+$("#quality").addEventListener("change", (e) => {
+  state.q = e.target.value || null;
+  applyFocus();
+  writeParams();
+  if (state.q) showQuality(); else closeDrawer();
+});
 $("#industry").addEventListener("change", async (e) => {
   state.industry = e.target.value;
   state.sel = null;
@@ -681,17 +729,22 @@ async function loadIndustry() {
 
 async function init() {
   try {
-    const [manifest, plat, explain, details] = await Promise.all([
+    const [manifest, plat, explain, details, waf] = await Promise.all([
       fetch("architectures/manifest.json", { cache: "no-store" }).then((r) => r.json()),
       loadYaml("platform.yaml"),
       loadYaml("explain.yaml"),
       loadYaml("details.yaml").catch(() => ({})),
+      loadYaml("waf.yaml").catch(() => ({})),
     ]);
     state.manifest = manifest;
     state.plat = plat;
     state.explain = explain || {};
     state.details = details || {};
+    state.waf = waf || {};
     readParams();
+    if (!state.waf.pillars?.some((p) => p.id === state.q)) state.q = null;
+    $("#quality").innerHTML = `<option value="">Quality lens: off</option>` + (state.waf.pillars || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    $("#quality").value = state.q || "";
     if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
     const opt = (m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`;
     const groupsOrder = [...new Set(manifest.map((m) => m.group || ""))];

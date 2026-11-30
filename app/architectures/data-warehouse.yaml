@@ -57,3 +57,17 @@ notes:
   copilot: "Drafts, explains, and debugs T-SQL in the warehouse."
   adf: "Alternative: keep existing Azure Data Factory pipelines, for example for the SSIS integration runtime."
   z-dbx: "Alternative: transform in Azure Databricks and surface results through shortcuts or mirrored Unity Catalog."
+
+# Considerations from the article, by Well-Architected pillar
+waf:
+  rel:
+    - "Availability zones work automatically in supported regions. Enable disaster recovery only where the paired region supports Fabric."
+    - "After a regional failover, warehouse items stay unavailable until you recreate capacity, workspaces, and items. Document and test these steps."
+  cost:
+    - "Warehouse queries use capacity unit seconds on the shared capacity. Optimize T-SQL, data types, and star schemas."
+    - "Pausing an F SKU affects every workload on it, cancels running requests, and does not stop storage charges."
+  perf:
+    - "Load in batches with COPY INTO, CTAS, or pipeline copies instead of many small inserts."
+    - "Model star schemas with small data types and update statistics after large loads."
+    - "Stay within Direct Lake guardrails. Fallback to DirectQuery adds latency, and Direct Lake on OneLake fails instead."
+    - "Separate competing workloads and use query insights and the Capacity Metrics app before you scale."

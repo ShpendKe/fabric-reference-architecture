@@ -81,3 +81,17 @@ notes:
   z-git: "GitHub or Azure DevOps for source control and CI/CD."
   z-mon: "Workspace monitoring for query diagnosis, dashboards, and alerts."
   z-foundry: "Foundry agents can use Fabric data agents as domain experts."
+
+# Considerations from the article, by Well-Architected pillar
+waf:
+  sec:
+    - "Microsoft Entra ID provides single sign-on and multifactor authentication. Key Vault holds credentials for sources without integrated authentication."
+    - "Use Azure Network Security Perimeter to reduce public exposure of Event Hubs, Key Vault, and storage accounts."
+  cost:
+    - "Pay-as-you-go lets you pause capacities. Reservations save money for stable workloads. OneLake keeps one copy for all engines."
+    - "Estimate with the capacity estimator, track with the Capacity Metrics app and Cost Management budget alerts."
+    - "Allocate costs to business units with the Chargeback app (preview)."
+  ops:
+    - "Provision capacities with Bicep, ARM templates, or Terraform. Connect workspaces to Git and use deployment pipelines."
+    - "Use the monitoring hub and the admin monitoring workspace. Notify pipeline status in Teams or Outlook."
+    - "Run regular Well-Architected reviews and keep a preproduction environment."

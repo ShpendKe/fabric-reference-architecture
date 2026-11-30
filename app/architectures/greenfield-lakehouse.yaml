@@ -65,3 +65,21 @@ notes:
   directlake: "In-memory performance on gold tables without importing data."
   purview: "Foundational governance across the platform."
   z-dbx: "Alternative: can replace or complement Fabric data engineering."
+
+# Considerations from the article, by Well-Architected pillar
+waf:
+  rel:
+    - "Fabric replicates resources across availability zones without configuration and can self-heal in supported regions."
+  sec:
+    - "Single sign-on with Microsoft Entra ID and workspace-based access control."
+    - "Network controls: Conditional Access, private links, trusted workspace access, and managed private endpoints."
+    - "Use the audit logs to track user activity."
+  cost:
+    - "A one-year capacity reservation reduces cost. Rightsize first with a trial or pay-as-you-go proof of concept."
+    - "Track peak and off-peak hours and run noncritical jobs off-peak. Stagger long-running jobs."
+    - "Use bursting and smoothing instead of a larger SKU, and alert capacity admins on high usage."
+  ops:
+    - "Monitor capacity consumption with the Capacity Metrics app."
+  perf:
+    - "Bursting and smoothing run CPU-intensive work faster without a higher SKU. Throttling starts when demand stays above the SKU limit."
+    - "The Capacity Metrics app separates interactive from background operations for targeted tuning."

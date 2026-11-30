@@ -36,6 +36,7 @@ Then open <http://localhost:3310>.
 | `industry` | Any `id` from `architectures/manifest.json` | First entry |
 | `view` | `simple`, `detailed` | `detailed` |
 | `uc` | A use case `id` from the industry file | none |
+| `q` | Quality lens: `rel`, `sec`, `cost`, `ops`, `perf` | none |
 | `theme` | `light`, `dark` | system setting |
 
 Example: `?industry=banking&view=simple&uc=fraud&theme=dark`
@@ -57,6 +58,16 @@ The page follows the shape of an interactive reference architecture poster:
 
 Select a use case or agent to highlight its path and draw the flow from source to consumer. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the Store · OneLake phase lights up, and mirroring or shortcuts show a dashed line into OneLake. Animations are off when the system asks for reduced motion.
 Select a team to highlight the components that role works with.
+
+## Quality lens
+
+The **Quality lens** in the header applies one pillar of the [Azure Well-Architected Framework for Microsoft Fabric](https://learn.microsoft.com/azure/well-architected/microsoft-fabric/overview): Reliability, Security, Cost Optimization, Operational Excellence, or Performance Efficiency.
+
+- Components that contribute to the pillar get a colored badge, the rest dim.
+- The details panel lists the platform settings that have no tile of their own (capacity, workspaces, tenant), the tradeoffs, and for a Microsoft reference architecture the considerations from its article.
+- Every component's details show how it supports each pillar and what to configure, with a Microsoft Learn link.
+
+The content lives in `app/waf.yaml`. Reference architectures add the article's considerations under `waf`, keyed by pillar id.
 
 Select a component to read a plain-language explanation, an input and output flow, an example, and for many components a short code sample. Select Bronze, Silver, or Gold to step through a small medallion example. The **Glossary** button lists every component and the main concepts with search.
 
@@ -86,6 +97,7 @@ app/
   platform.yaml       Fabric platform, external ingestion, teams, consumers, Azure services
   explain.yaml        Plain-language explanations, examples, code samples, glossary
   details.yaml        Fact sheet, how it works, when to use, tips and pitfalls per component
+  waf.yaml            Quality lens: Well-Architected pillars, platform settings, tradeoffs, and per-component guidance
   architectures/      one YAML per industry or reference architecture + manifest.json
 ```
 

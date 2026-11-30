@@ -56,3 +56,25 @@ notes:
   olsecurity: "Permissions inherit from workspace to item to folder."
   purview: "Sensitivity labels follow the data from source to business user."
   z-foundry: "Enrich phase: some data goes to Foundry or Azure Machine Learning models."
+
+# Considerations from the article, by Well-Architected pillar
+waf:
+  rel:
+    - "Turn on the disaster recovery switch on the capacity settings page. It replicates OneLake data across regions where the Azure region pair supports Fabric."
+  sec:
+    - "Microsoft Entra ID authenticates users. Power BI reaches the warehouse through DirectQuery with single sign-on."
+    - "OneLake security permissions inherit from workspace to item to folder."
+    - "Sensitivity labels follow the data from source to business user."
+    - "Fabric has no built-in threat detection. Combine Purview Compliance Manager alerts with audit logs."
+  cost:
+    - "Mirroring compute is free, and mirrored storage is free up to the capacity size."
+    - "OneLake storage is billed per GB and does not consume capacity units. Delete unused data, including soft-deleted data."
+    - "Use Direct Lake for larger datasets and incremental refresh for Import models to reduce capacity load."
+  ops:
+    - "Automate deployments across environments with Azure DevOps or GitHub Actions, with a separate template per workload."
+    - "Stage deployments, validate each stage, and keep a rollback strategy."
+    - "Watch the capacity with the Capacity Metrics app and workspaces with workspace monitoring."
+  perf:
+    - "Evaluate the load on the capacity and install the Capacity Metrics app before sizing."
+    - "Use Z-Order, V-Order, and materialized lake views to speed up DirectQuery."
+    - "Import gives the lowest latency when the model fits in memory and refresh delays are acceptable."
