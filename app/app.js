@@ -102,7 +102,9 @@ function readParams() {
   state.industry = p.get("industry") || state.manifest[0].id;
   state.view = p.get("view") === "simple" ? "simple" : "detailed";
   state.sel = p.get("uc");
-  state.qs = (p.get("q") || "").split(",").filter(Boolean);
+  // Quality lens: every pillar is on by default. "q=none" turns all off, "q=rel,sec" keeps a subset.
+  const q = p.get("q");
+  state.qs = q === null ? null : q === "none" ? [] : q.split(",").filter(Boolean);
   const t = p.get("theme");
   if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
 }
@@ -111,7 +113,8 @@ function writeParams() {
   p.set("industry", state.industry);
   p.set("view", state.view);
   if (state.sel) p.set("uc", state.sel);
-  if (state.qs.length) p.set("q", state.qs.join(","));
+  const allQ = (state.waf?.pillars || []).length;
+  if (state.qs.length < allQ) p.set("q", state.qs.length ? state.qs.join(",") : "none");
   const t = document.documentElement.dataset.theme;
   if (t) p.set("theme", t);
   history.replaceState(null, "", `?${p}`);
@@ -263,7 +266,6 @@ function applyFocus() {
   canvas.querySelectorAll(".team-chip").forEach((el) => { el.classList.toggle("on", el.dataset.team === state.sel); el.setAttribute("aria-pressed", el.dataset.team === state.sel); });
   // Quality lens: components that contribute to a selected Well-Architected pillar get one dot per pillar
   const qs = pillars();
-  canvas.classList.toggle("lens", qs.length > 0);
   canvas.querySelectorAll(".tile").forEach((el) => {
     el.querySelector(".qdots")?.remove();
     const hits = qs.filter((p) => p.items?.[el.dataset.id]);
@@ -280,17 +282,11 @@ const medLabel = (list) => list.map((x) => x.endsWith("?") ? `${cap(x.slice(0, -
 function renderPathbar(u) {
   const bar = $("#pathbar");
   const qs = pillars();
-  if (!u && qs.length) {
-    const ids = new Set(qs.flatMap((p) => Object.keys(p.items || {})).filter((id) => get(id)));
-    const notes = qs.reduce((n, p) => n + (state.arch.waf?.[p.id]?.length || 0), 0);
-    const lead = qs.length === 1 ? qs[0].summary : `Components that contribute to ${qs.map((p) => p.name).join(", ")}. A dot per pillar shows which.`;
-    bar.innerHTML = `<span class="lead">${esc(lead)}</span>
-      <button class="q-open" data-quality>${ids.size} components${notes ? ` · ${notes} ${notes === 1 ? "note" : "notes"} from the article` : ""} · details</button>`;
-    return;
-  }
   if (!u) {
     const src = state.arch.source;
-    bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>${src ? `<a class="based-on" href="${esc(src.url)}" target="_blank" rel="noopener">Based on: ${esc(src.title)} ↗</a>` : ""}`;
+    const notes = qs.reduce((n, p) => n + (state.arch.waf?.[p.id]?.length || 0), 0);
+    const qOpen = qs.length ? `<button class="q-open" data-quality>Quality details${notes ? ` · ${notes} ${notes === 1 ? "note" : "notes"} from the article` : ""}</button>` : "";
+    bar.innerHTML = `<span class="lead">${esc(state.arch.description)}</span>${src ? `<a class="based-on" href="${esc(src.url)}" target="_blank" rel="noopener">Based on: ${esc(src.title)} ↗</a>` : ""}${qOpen}`;
     return;
   }
   if (u.uses) {
@@ -497,7 +493,8 @@ function renderQbar() {
   const all = state.waf.pillars || [];
   $("#qbar").innerHTML = all.length ? `<span class="q-label">Quality lens</span>${all.map((p) =>
     `<button class="q-chip" data-qp="${esc(p.id)}" aria-pressed="${state.qs.includes(p.id)}" style="--qc:${p.color}" title="${esc(p.name)}"><i></i>${esc(p.short || p.name)}</button>`).join("")}
-    ${state.qs.length ? `<button class="q-clear" data-qp="">Clear</button>` : '<span class="q-hint">Select one or more Well-Architected pillars</span>'}` : "";
+    ${state.qs.length < all.length ? `<button class="q-clear" data-qp="*">All</button>` : ""}${state.qs.length ? `<button class="q-clear" data-qp="">None</button>` : ""}
+    <span class="q-hint">Dots on a component show the Well-Architected pillars it supports</span>` : "";
 }
 const learnLink = (url, label = "Microsoft Learn") => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : "";
 // How a component supports each Well-Architected pillar. The active lens comes first.
@@ -639,7 +636,7 @@ document.addEventListener("click", (e) => {
   if ("quality" in b.dataset) { showQuality(); return; }
   if ("qp" in b.dataset) {
     const id = b.dataset.qp;
-    state.qs = !id ? [] : state.qs.includes(id) ? state.qs.filter((x) => x !== id) : state.qs.concat(id);
+    state.qs = id === "*" ? (state.waf.pillars || []).map((p) => p.id) : !id ? [] : state.qs.includes(id) ? state.qs.filter((x) => x !== id) : state.qs.concat(id);
     applyFocus();
     writeParams();
     // Keep an open details panel in sync with the selected pillars
@@ -744,7 +741,8 @@ async function init() {
     state.details = details || {};
     state.waf = waf || {};
     readParams();
-    state.qs = state.qs.filter((id) => state.waf.pillars?.some((p) => p.id === id));
+    const pids = (state.waf.pillars || []).map((p) => p.id);
+    state.qs = state.qs === null ? pids : state.qs.filter((id) => pids.includes(id));
     if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
     const opt = (m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`;
     const groupsOrder = [...new Set(manifest.map((m) => m.group || ""))];
