@@ -165,18 +165,19 @@ consumers:
       - { id: c-dbx, name: Azure Databricks, icon: share, wl: ext, summary: OneLake catalog federation in Unity Catalog queries OneLake without copying., learn: "https://learn.microsoft.com/azure/databricks/query-federation/onelake" }
 
 cloud:
+  # always: every Fabric tenant uses it. practice: recommended for every platform, even when an article does not name it.
   - group: Azure foundation
     items:
       - { id: z-adls, name: ADLS Gen2, sub: Existing data lake, icon: lake, wl: az, summary: Reference existing lakes through shortcuts., learn: "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts" }
-      - { id: z-entra, name: Microsoft Entra ID, sub: Identity, icon: person, wl: az, summary: Single identity and conditional access for every Fabric experience., learn: "https://learn.microsoft.com/fabric/security/security-overview" }
+      - { id: z-entra, always: true, name: Microsoft Entra ID, sub: Identity, icon: person, wl: az, summary: Single identity and conditional access for every Fabric experience., learn: "https://learn.microsoft.com/fabric/security/security-overview" }
       - { id: z-kv, name: Azure Key Vault, sub: Customer-managed keys, icon: lock, wl: az, summary: Encrypt workspaces with your own keys., learn: "https://learn.microsoft.com/fabric/security/workspace-customer-managed-keys" }
       - { id: z-pl, name: Private Link, sub: Network isolation, icon: lock, wl: az, summary: Tenant and workspace private links over the Microsoft backbone., learn: "https://learn.microsoft.com/fabric/security/security-private-links-overview" }
   - group: Operate
     items:
-      - { id: z-iac, name: Infrastructure as code, sub: Terraform, Fabric CLI, fabric-cicd, icon: code, wl: az, summary: "Provision capacities, workspaces, connections, and role assignments from code, then deploy items from Git.", learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
-      - { id: z-git, name: Git & deployment pipelines, sub: GitHub or Azure DevOps, icon: code, wl: az, summary: Source control and dev to test to prod promotion., learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
-      - { id: z-mon, name: Workspace monitoring, sub: Logs in Eventhouse, icon: chart, wl: az, summary: Query item logs and metrics with KQL., learn: "https://learn.microsoft.com/fabric/fundamentals/workspace-monitoring-overview" }
-      - { id: z-cap, name: Capacity metrics, sub: Usage and throttling, icon: gauge, wl: az, summary: Track capacity usage per item and operation., learn: "https://learn.microsoft.com/fabric/enterprise/metrics-app" }
+      - { id: z-iac, practice: true, name: Infrastructure as code, sub: Terraform, Fabric CLI, fabric-cicd, icon: code, wl: az, summary: "Provision capacities, workspaces, connections, and role assignments from code, then deploy items from Git.", learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
+      - { id: z-git, practice: true, name: Git & deployment pipelines, sub: GitHub or Azure DevOps, icon: code, wl: az, summary: Source control and dev to test to prod promotion., learn: "https://learn.microsoft.com/fabric/cicd/cicd-overview" }
+      - { id: z-mon, practice: true, name: Workspace monitoring, sub: Logs in Eventhouse, icon: chart, wl: az, summary: Query item logs and metrics with KQL., learn: "https://learn.microsoft.com/fabric/fundamentals/workspace-monitoring-overview" }
+      - { id: z-cap, practice: true, name: Capacity metrics, sub: Usage and throttling, icon: gauge, wl: az, summary: Track capacity usage per item and operation., learn: "https://learn.microsoft.com/fabric/enterprise/metrics-app" }
   - group: Integrations
     items:
       - { id: z-foundry, name: Microsoft Foundry, sub: Custom agents and models, icon: agent, wl: az, summary: Consume Fabric data agents from Foundry agents (preview)., learn: "https://learn.microsoft.com/fabric/data-science/data-agent-foundry" }

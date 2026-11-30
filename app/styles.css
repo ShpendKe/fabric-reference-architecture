@@ -228,6 +228,8 @@ a.chip:hover { border-color: var(--sc); }
 /* Cross-cutting tiles stay visible while a path is selected */
 .tile.xc { border-style: dashed; }
 .canvas.focus .tile.xc:not(.on) { opacity: .9; }
+.tile.rec { border-style: dashed; opacity: .65; }
+.canvas.focus .tile.rec:not(.on) { opacity: .5; }
 .canvas.focus .xc-band.on .sec.gov { border-color: #0f8f7e; box-shadow: 0 0 0 2px color-mix(in srgb, #0f8f7e 25%, transparent); }
 .canvas.focus .xc-band.on .sec.assist { border-color: #8a4fd8; }
 

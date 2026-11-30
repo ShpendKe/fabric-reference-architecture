@@ -239,10 +239,18 @@ function applyFocus() {
     m.classList.toggle("opt", !!hit && hit.opt);
   });
   const scope = archScope();
-  canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("oos", !!scope && !scope.has(el.dataset.id) && get(el.dataset.id)?.kind !== "team"));
-  // Governance and Copilot apply to every path. Tiles in use stay lit while a path is selected.
-  canvas.querySelectorAll(".xc-band .tile").forEach((el) => el.classList.toggle("xc", !scope || scope.has(el.dataset.id)));
+  // Cross-cutting tiles apply to every path: governance, Copilot, identity, and operations.
+  // In a reference architecture, operations the article does not name show as recommended, not out of scope.
+  canvas.querySelectorAll(".tile").forEach((el) => {
+    const e = get(el.dataset.id), it = e?.item || {};
+    const inScope = !scope || scope.has(el.dataset.id) || !!it.always;
+    const cross = !!(el.closest(".xc-band") || it.always || it.practice);
+    el.classList.toggle("oos", !inScope && !it.practice && e?.kind !== "team");
+    el.classList.toggle("rec", !inScope && !!it.practice);
+    el.classList.toggle("xc", cross && inScope);
+  });
   canvas.querySelector(".xc-band")?.classList.toggle("on", !!u?.stages);
+  canvas.querySelector(".p-cloud")?.classList.toggle("xc-on", !!u?.stages);
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
   renderPathbar(u);
 }
@@ -455,7 +463,9 @@ function showItem(id) {
 }
 function scopeNote(id) {
   const scope = archScope();
-  if (!scope || scope.has(id)) return "";
+  const it = get(id)?.item || {};
+  if (!scope || scope.has(id) || it.always) return "";
+  if (it.practice) return `<p class="oos-note">Not named in the ${esc(state.arch.name)} article, but recommended for every Fabric platform.</p>`;
   return `<p class="oos-note">Not part of the ${esc(state.arch.name)} reference architecture. Shown for context.</p>`;
 }
 // Deeper sections from details.yaml: fact sheet, how it works, when to use, tips and pitfalls.

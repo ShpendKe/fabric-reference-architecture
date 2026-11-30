@@ -51,7 +51,7 @@ The page follows the shape of an interactive reference architecture poster:
   2. **Store · OneLake:** lakehouse, warehouse, eventhouse, SQL database, and Cosmos DB, with the medallion layers and open formats
   3. **Process:** compute that reads OneLake and writes back, such as notebooks, dataflows, dbt, KQL, and AI functions
   4. **Serve:** business context (Fabric IQ), agents, endpoints, and actions
-- **Govern & secure** and **Copilot** as a band under all phases, because they apply to every path. Components in use stay visible while a path is selected
+- **Govern & secure** and **Copilot** as a band under all phases, because they apply to every path. Components in use stay visible while a path is selected. The same applies to Microsoft Entra ID, which every Fabric tenant uses, and to the Operate group (infrastructure as code, Git and deployment pipelines, workspace monitoring, capacity metrics). In a reference architecture, operations the article does not name show as recommended (dashed) instead of out of scope
 - **Consumers** on the right. Business users reach data through Serve. Technical teams work in Process and Store directly
 - **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
 
