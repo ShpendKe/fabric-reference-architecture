@@ -11,7 +11,7 @@ sources:
       - { id: loyalty, name: CRM & loyalty, sub: Dynamics 365 / Dataverse, icon: person, mode: [batch], volume: under 5 GB/day, interval: Near real time, ingest: [shortcut], via: [dataverse], summary: "Members, consent, segments, and campaign responses through Link to Fabric." }
   - group: Semi-structured
     items:
-      - { id: catalog, name: Product catalog, sub: PIM JSON feeds, icon: tag, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [copyjob], summary: "Product attributes, images, and descriptions." }
+      - { id: pim, name: Product catalog, sub: PIM JSON feeds, icon: tag, mode: [batch], volume: under 1 GB/day, interval: Daily, ingest: [copyjob], summary: "Product attributes, images, and descriptions." }
       - { id: ecomdb, name: Carts & sessions, sub: Azure Cosmos DB, icon: db, mode: [cdc], volume: 1-5 GB/day, interval: Near real time, ingest: [mirroring], summary: "Shopping carts and user profiles from the webshop database." }
   - group: Unstructured
     items:
@@ -66,7 +66,7 @@ use_cases:
     name: Voice of the customer
     area: Customer service
     summary: Classify reviews and chats by topic and sentiment, then link them to products.
-    stages: [[reviews, catalog], [copyjob], [lakehouse], [aifunctions], [semanticmodel], [c-pbi]]
+    stages: [[reviews, pim], [copyjob], [lakehouse], [aifunctions], [semanticmodel], [c-pbi]]
   - id: markdown
     name: Price & markdown write-back
     area: Merchandising

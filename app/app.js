@@ -79,7 +79,10 @@ function buildIndex() {
   const add = (kind, item, extra = {}) => idx.set(item.id, { kind, item, ...extra });
   const P = state.plat;
   P.external_ingestion.forEach((g) => g.items.forEach((i) => add("ext", i, { group: g.group })));
-  Object.entries(P.platform).forEach(([sec, s]) => (s.items || []).forEach((i) => add("plat", i, { group: s.title, sec })));
+  Object.entries(P.platform).forEach(([sec, s]) => {
+    (s.items || []).forEach((i) => add("plat", i, { group: s.title, sec }));
+    (s.groups || []).forEach((g) => g.items.forEach((i) => add("plat", i, { group: `${s.title} · ${g.group}`, sec })));
+  });
   P.teams.forEach((g) => g.items.forEach((i) => add("team", i, { group: g.group })));
   P.consumers.forEach((g) => g.items.forEach((i) => add("cons", i, { group: g.group })));
   if (state.arch.consumers_extra) state.arch.consumers_extra.items.forEach((i) => add("cons", i, { group: state.arch.consumers_extra.group }));
@@ -132,17 +135,20 @@ function panel(cls, title, ic, body, hint = "") {
 
 function renderPlatform() {
   const P = state.plat.platform;
-  const sec = (key, cls, cols = "auto") => `<div class="sec ${cls}"><h3>${esc(P[key].title)}</h3><p class="hint">${esc(P[key].hint)}</p>
-    <div class="tiles ${cols}">${P[key].items.map((i) => tile(i)).join("")}</div></div>`;
-  const f = P.foundation;
-  const found = `<div class="sec found"><h3>${esc(f.title)}</h3><p class="hint">${esc(f.hint)}</p>
-    <div class="found-row">
-      <div class="medallion">${f.medallion.map((m, i) => `${i ? '<span class="to">→</span>' : ""}<button class="medal ${m.name.toLowerCase()}" data-medal="${i}" title="See an example"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></button>`).join("")}</div>
-      <div class="chips">${f.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div>
-    </div></div>`;
+  // Phases run left to right like the Microsoft reference architectures.
+  const head = (key, n) => `<h3>${n ? `<span class="pn">${n}</span>` : ""}${esc(P[key].title)}</h3><p class="hint">${esc(P[key].hint)}</p>`;
+  const tiles = (list, cols = "one") => `<div class="tiles ${cols}">${list.map((i) => tile(i)).join("")}</div>`;
+  const sec = (key, cls, n = 0, cols = "one") => `<div class="sec ${cls}">${head(key, n)}${tiles(P[key].items, cols)}</div>`;
+  const s = P.store;
+  const store = `<div class="sec store">${head("store", 2)}${tiles(s.items)}
+    <div class="medallion">${s.medallion.map((m, i) => `${i ? '<span class="to">↓</span>' : ""}<button class="medal ${m.name.toLowerCase()}" data-medal="${i}" title="See an example"><b>${esc(m.name)}</b><span>${esc(m.sub)}</span></button>`).join("")}</div>
+    <div class="chips">${s.formats.map((x) => x.learn ? `<a class="chip" href="${esc(x.learn)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<span class="chip">${esc(x.name)}</span>`).join("")}</div></div>`;
+  const serve = `<div class="sec serve">${head("serve", 4)}${P.serve.groups.map((g) =>
+    `<div class="grp"><div class="grp-name">${esc(g.group)}</div>${tiles(g.items, "")}</div>`).join("")}</div>`;
   return `<section class="panel p-plat" id="p-plat">
     <div class="plat-banner"><span class="logo"></span><strong>Microsoft Fabric</strong><span>One SaaS platform for data, analytics, and AI</span></div>
-    <div class="plat-grid">${sec("ingest", "ingest", "one")}${sec("agents", "agents")}${sec("iq", "iq")}${sec("governance", "gov")}${sec("engines", "eng")}${found}${sec("serve", "serve", "one")}</div>
+    <div class="plat-grid">${sec("ingest", "ingest", 1)}${store}${sec("process", "process", 3)}${serve}
+      <div class="xc-band">${sec("governance", "gov", 0, "auto")}${sec("assist", "assist")}</div></div>
   </section>`;
 }
 
@@ -222,10 +228,13 @@ function applyFocus() {
   const ids = u ? pathIds(u) : null;
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("on", !!ids && ids.has(el.dataset.id)));
   const store = u?.stages ? onelakeIds(u) : [];
-  canvas.querySelector(".sec.found")?.classList.toggle("on", store.length > 0);
+  canvas.querySelector(".sec.store")?.classList.toggle("on", store.length > 0);
   canvas.querySelector(".medallion")?.classList.toggle("on", store.includes("lakehouse"));
   const scope = archScope();
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("oos", !!scope && !scope.has(el.dataset.id) && get(el.dataset.id)?.kind !== "team"));
+  // Governance and Copilot apply to every path. Tiles in use stay lit while a path is selected.
+  canvas.querySelectorAll(".xc-band .tile").forEach((el) => el.classList.toggle("xc", !scope || scope.has(el.dataset.id)));
+  canvas.querySelector(".xc-band")?.classList.toggle("on", !!u?.stages);
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
   renderPathbar(u);
 }
@@ -271,6 +280,15 @@ function drawWires() {
   const yC = Math.min(cons.y + cons.h / 2, plat.y + plat.h - 40);
   line(plat.x + plat.w + 2, yC, cons.x - 4, yC);
   line(plat.x + plat.w * 0.5, plat.y + plat.h + 3, plat.x + plat.w * 0.5, cloud.y - 4, true);
+  // Phase arrows: ingest to store, store and process both ways, then serve
+  const ph = ["ingest", "store", "process", "serve"].map((k) => canvas.querySelector(`.sec.${k}`)).map((e) => e && R(e));
+  if (ph.every(Boolean)) {
+    const y = ph[0].y + 16;
+    line(ph[0].x + ph[0].w + 2, y, ph[1].x - 3, y);
+    line(ph[1].x + ph[1].w + 3, y - 5, ph[2].x - 3, y - 5);
+    line(ph[2].x - 3, y + 5, ph[1].x + ph[1].w + 3, y + 5);
+    line(ph[2].x + ph[2].w + 2, y, ph[3].x - 3, y);
+  }
 
   // Use case path
   const u = selected();
@@ -316,20 +334,20 @@ function drawWires() {
         }
       }
     }
-    // Every store item writes to OneLake: drop a dashed line from the tile into the OneLake band
-    const found = canvas.querySelector(".sec.found");
-    if (found) {
-      const F = R(found);
-      u.stages.forEach((s, i) => s.filter((id) => ONELAKE.includes(id)).forEach((id) => {
+    // Mirroring and shortcuts land data in OneLake: a dashed line into the store phase
+    const storeSec = canvas.querySelector(".sec.store");
+    if (storeSec) {
+      const S = R(storeSec);
+      u.stages.forEach((st, i) => st.filter((id) => ONELAKE.includes(id)).forEach((id) => {
         const t = el(id);
-        if (!t) return;
+        if (!t || storeSec.contains(t)) return;
         const T = R(t);
-        const x = Math.min(Math.max(T.x + T.w / 2, F.x + 20), F.x + F.w - 20);
-        const y1 = T.y + T.h, y2 = F.y + 6;
-        if (y2 <= y1) return;
-        const d = `M${x},${y1} L${x},${y2}`;
+        const x1 = T.x + T.w, x2 = S.x + 4;
+        if (x2 <= x1) return;
+        const y = T.y + T.h / 2;
+        const d = `M${x1},${y} L${x2},${y}`;
         out.push(`<path class="hot ol" d="${d}" marker-end="url(#arrh)"/>`);
-        packets.push({ d, at: i - 0.5, ol: true });
+        packets.push({ d, at: i, ol: true });
       }));
     }
     // Moving dots: each step starts when the previous one arrives, then the cycle repeats

@@ -8,7 +8,7 @@ source:
 panel_title: Agents & data flows
 use_case_label: Paths from the article
 
-scope: [pipeline, mirroring, copyjob, eventstream, gateway, eventhubs, iothub, dataagent, olsecurity, purview, warehouse, lakehouse, eventhouse, notebook, dataflow, mlv, kql, semanticmodel, directlake, c-pbi, c-share, z-entra, z-pl, z-git, z-mon, z-cap, z-foundry]
+scope: [c-m365, c-mcs, pipeline, mirroring, copyjob, eventstream, gateway, eventhubs, iothub, dataagent, olsecurity, purview, warehouse, lakehouse, eventhouse, notebook, dataflow, mlv, kql, semanticmodel, directlake, c-pbi, c-share, z-entra, z-pl, z-git, z-mon, z-cap, z-foundry]
 
 sources:
   - group: Data warehouse
@@ -22,8 +22,8 @@ agents:
   - id: b-agent
     name: Questions on the warehouse
     type: Data agent
-    summary: Serves warehouse and lakehouse data to business users in natural language.
-    stages: [[warehouse, lakehouse], [dataagent]]
+    summary: Serves warehouse, lakehouse, and semantic model data to business users in natural language.
+    stages: [[warehouse, lakehouse], [semanticmodel], [dataagent], [c-m365, c-mcs]]
 
 use_cases:
   - id: b-incr

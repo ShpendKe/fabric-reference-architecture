@@ -46,11 +46,16 @@ The page follows the shape of an interactive reference architecture poster:
 
 - **Sources** by data type (structured, semi-structured, unstructured, streaming and IoT, external, industry standards), with **External ingestion** helpers below them
 - **Agents & business use cases** across the full width at the top, because each one spans sources, Fabric, and consumers
-- **Microsoft Fabric** in the center: Ingest, Agents & AI, Fabric IQ, Govern & secure, Store & process, OneLake (open formats and medallion layers), and Serve
-- **Consumers** on the right
+- **Microsoft Fabric** in the center, as phases from left to right like the Microsoft reference architectures:
+  1. **Ingest:** mirroring, shortcuts, copy jobs, pipelines, and streaming
+  2. **Store · OneLake:** lakehouse, warehouse, eventhouse, SQL database, and Cosmos DB, with the medallion layers and open formats
+  3. **Process:** compute that reads OneLake and writes back, such as notebooks, dataflows, dbt, KQL, and AI functions
+  4. **Serve:** business context (Fabric IQ), agents, endpoints, and actions
+- **Govern & secure** and **Copilot** as a band under all phases, because they apply to every path. Components in use stay visible while a path is selected
+- **Consumers** on the right. Business users reach data through Serve. Technical teams work in Process and Store directly
 - **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
 
-Select a use case or agent to highlight its path and draw the flow from source to consumer. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the OneLake band lights up and a dashed line shows the data landing in OneLake. Animations are off when the system asks for reduced motion.
+Select a use case or agent to highlight its path and draw the flow from source to consumer. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the Store · OneLake phase lights up, and mirroring or shortcuts show a dashed line into OneLake. Animations are off when the system asks for reduced motion.
 Select a team to highlight the components that role works with.
 
 Select a component to read a plain-language explanation, an input and output flow, an example, and for many components a short code sample. Select Bronze, Silver, or Gold to step through a small medallion example. The **Glossary** button lists every component and the main concepts with search.

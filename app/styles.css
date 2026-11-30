@@ -186,14 +186,12 @@ select { background: var(--surface-2); border: 1px solid var(--border); border-r
 .plat-banner strong { letter-spacing: .1em; text-transform: uppercase; font-size: 12.5px; }
 .plat-banner span { opacity: .85; font-size: 11.5px; }
 .plat-grid {
-  display: grid; gap: 10px;
-  grid-template-columns: 190px minmax(0, 1fr) 190px;
+  display: grid; gap: 12px 30px;
+  grid-template-columns: 185px 235px 195px minmax(0, 1fr);
   grid-template-areas:
-    "ingest agents serve"
-    "ingest iq     serve"
-    "ingest gov    serve"
-    "ingest eng    serve"
-    "ingest found  serve";
+    "ingest store process serve"
+    "xc     xc    xc      xc";
+  align-items: stretch;
 }
 .sec {
   --pc: var(--p-platform);
@@ -201,27 +199,34 @@ select { background: var(--surface-2); border: 1px solid var(--border); border-r
 }
 .sec h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--sc, var(--pc)); }
 .sec .hint { margin: 1px 0 7px; color: var(--muted); font-size: 10.5px; }
+.sec h3 .pn { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; margin-right: 6px;
+  background: var(--sc, var(--pc)); color: #fff; font-size: 9.5px; letter-spacing: 0; vertical-align: 1px; }
 .sec.ingest { grid-area: ingest; --sc: #2f6fdb; }
+.sec.store { grid-area: store; --sc: #0f8f7e; background: color-mix(in srgb, #0f8f7e 8%, var(--surface)); border-color: color-mix(in srgb, #0f8f7e 45%, var(--border)); }
+.sec.process { grid-area: process; --sc: #2e8b3a; }
 .sec.serve { grid-area: serve; --sc: #b4489c; }
-.sec.agents { grid-area: agents; --sc: #8a4fd8; background: color-mix(in srgb, #8a4fd8 6%, var(--surface)); }
-.sec.iq { grid-area: iq; --sc: #8a4fd8; background: color-mix(in srgb, #8a4fd8 4%, var(--surface)); }
-.sec.gov { grid-area: gov; --sc: #0f8f7e; }
-.sec.eng { grid-area: eng; --sc: #2e8b3a; }
-.sec.found { grid-area: found; --sc: #0f8f7e; background: color-mix(in srgb, #0f8f7e 8%, var(--surface)); }
-.sec .tiles.auto { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); }
-.sec.agents .tiles, .sec.gov .tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-.found-row { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
-.chip { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
+.sec.serve .grp-name { --pc: #b4489c; }
+.xc-band { grid-area: xc; display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; position: relative; }
+.sec.gov { --sc: #0f8f7e; border-style: dashed; }
+.sec.assist { --sc: #8a4fd8; border-style: dashed; background: color-mix(in srgb, #8a4fd8 5%, var(--surface)); }
+.sec.gov .tiles.auto { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px; }
+.chip { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
 a.chip { color: inherit; text-decoration: none; }
 a.chip:hover { border-color: var(--sc); }
-.medallion { display: flex; align-items: stretch; justify-content: center; gap: 10px; width: 100%; max-width: 760px; }
-.medallion .medal { flex: 1; }
-.medal { border-radius: 10px; padding: 8px 14px; text-align: center; border: 1px solid var(--border); background: var(--surface); }
-.medal b { display: block; font-size: 14px; }
-.medal span { font-size: 11px; color: var(--muted); }
+.medallion { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin-top: 10px; }
+.medal { border-radius: 8px; padding: 4px 10px; text-align: center; border: 1px solid var(--border); background: var(--surface); }
+.medal b { font-size: 12.5px; margin-right: 6px; }
+.medal span { font-size: 10.5px; color: var(--muted); }
 .medal.bronze b { color: #a5612a; } .medal.silver b { color: #6d7a86; } .medal.gold b { color: #b58900; }
-.medallion .to { color: var(--muted); font-weight: 700; align-self: center; font-size: 16px; }
+.medallion .to { color: var(--muted); font-weight: 700; text-align: center; font-size: 12px; line-height: 1; }
+.simple .chips { display: none; }
+
+/* Cross-cutting tiles stay visible while a path is selected */
+.tile.xc { border-style: dashed; }
+.canvas.focus .tile.xc:not(.on) { opacity: .9; }
+.canvas.focus .xc-band.on .sec.gov { border-color: #0f8f7e; box-shadow: 0 0 0 2px color-mix(in srgb, #0f8f7e 25%, transparent); }
+.canvas.focus .xc-band.on .sec.assist { border-color: #8a4fd8; }
 
 /* Footer, legend */
 .foot { padding: 6px 20px 26px; color: var(--muted); font-size: 11.5px; }
@@ -352,12 +357,12 @@ button.medal:hover { border-color: #0f8f7e; }
 .uc-wrap.no-agents .uc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* OneLake in a path: the band lights up, store tiles drop into it, and dots show data moving */
-.sec.found { transition: box-shadow .3s, border-color .3s; }
-.canvas.focus .sec.found.on { border-color: #0f8f7e; animation: ol-pulse 2.4s ease-in-out infinite; }
+.sec.store { transition: box-shadow .3s, border-color .3s; }
+.canvas.focus .sec.store.on { border-color: #0f8f7e; animation: ol-pulse 2.4s ease-in-out infinite; }
 @keyframes ol-pulse { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, #0f8f7e 40%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #0f8f7e 35%, transparent), 0 0 22px color-mix(in srgb, #0f8f7e 30%, transparent); } }
 .canvas.focus .medallion.on .medal { border-color: #0f8f7e; background: color-mix(in srgb, #0f8f7e 14%, var(--surface)); }
 .wires .hot.ol { stroke: #0f8f7e; stroke-dasharray: 4 4; opacity: .85; }
 .wires .pkt { fill: var(--hot); filter: drop-shadow(0 0 3px var(--hot)); }
 .wires .pkt.ol { fill: #0f8f7e; filter: drop-shadow(0 0 4px #0f8f7e); }
 .pathbar .ol-tag { font-size: 10.5px; font-weight: 700; color: #0f8f7e; border: 1px dashed #0f8f7e; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
-@media (prefers-reduced-motion: reduce) { .canvas.focus .sec.found.on { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, #0f8f7e 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .canvas.focus .sec.store.on { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, #0f8f7e 35%, transparent); } }
