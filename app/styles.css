@@ -75,6 +75,9 @@ select { background: var(--surface-2); border: 1px solid var(--border); border-r
 .pathbar .uc-name { font-weight: 700; }
 .pathbar .step { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .pathbar .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+.pathbar button.pill { font: inherit; color: inherit; cursor: pointer; }
+.pathbar button.pill:hover { border-color: var(--accent); }
+.pathbar .uc-sum { flex-basis: 100%; color: var(--muted); }
 .pathbar .arrow { color: var(--hot); font-weight: 700; }
 .pathbar .clear { margin-left: auto; border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
 

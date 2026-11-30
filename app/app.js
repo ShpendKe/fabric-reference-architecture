@@ -290,8 +290,8 @@ function renderPathbar(u) {
     bar.innerHTML = `<span class="uc-name">${esc(u.name)} work with:</span><span class="step">${u.uses.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span><button class="clear" data-uc="">Clear</button>`;
     return;
   }
-  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}${s.some((id) => ONELAKE.includes(id)) ? '<span class="ol-tag">in OneLake</span>' : ""}${s.includes("lakehouse") && u.medallion ? `<span class="ol-tag">${esc(medLabel(u.medallion))}</span>` : ""}</span>`);
-  bar.innerHTML = `<span class="uc-name">${esc(u.name)}:</span>${steps.join('<span class="arrow">→</span>')}<button class="clear" data-uc="">Clear</button>`;
+  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<button class="pill" data-open="${esc(id)}">${esc(get(id)?.item.name || id)}</button>`).join("")}${s.some((id) => ONELAKE.includes(id)) ? '<span class="ol-tag">in OneLake</span>' : ""}${s.includes("lakehouse") && u.medallion ? `<span class="ol-tag">${esc(medLabel(u.medallion))}</span>` : ""}</span>`);
+  bar.innerHTML = `<span class="uc-name">${esc(u.name)}:</span>${steps.join('<span class="arrow">→</span>')}<button class="clear" data-uc="">Clear</button>${u.summary ? `<span class="uc-sum">${esc(u.summary)}</span>` : ""}`;
 }
 
 /* ---------- Wires ---------- */
@@ -636,14 +636,6 @@ function flash(id) {
   if (!t) return;
   t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
 }
-function showUseCase(id) {
-  const u = get(id)?.item;
-  if (!u) return;
-  const steps = u.stages.map((s) => `<li>${s.map((x) => `<button data-open="${esc(x)}" class="lnk">${esc(get(x)?.item.name || x)}</button>`).join("")}</li>`).join("");
-  openDrawer(`<span class="kicker">${esc(u.type || u.area)}</span><h3>${esc(u.name)}</h3><p>${esc(u.summary)}</p>
-    <h4>Path through Fabric</h4><ol>${steps}</ol>`, "var(--p-uc)");
-}
-
 /* ---------- Events ---------- */
 function select(id) {
   state.sel = id || null;
@@ -715,8 +707,8 @@ document.addEventListener("click", (e) => {
     const id = b.dataset.uc;
     const inDrawer = !!b.closest(".drawer");
     select(id === state.sel && !inDrawer ? null : id);
-    if (id && (b.classList.contains("uc-card") || inDrawer)) showUseCase(id);
-    if (!id) closeDrawer();
+    // Use cases and agents have no details panel: the map and the path bar show the path
+    if (!id || inDrawer) closeDrawer();
     return;
   }
   if (b.dataset.open) {

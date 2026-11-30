@@ -56,7 +56,7 @@ The page follows the shape of an interactive reference architecture poster:
 - **Consumers** on the right. Business users reach data through Serve. Technical teams work in Process and Store directly
 - **Azure & integrations** and **Teams & personas** at the bottom. Teams are the people who build and use the platform, not a step in the data flow
 
-Select a use case or agent to highlight its path and draw the flow from source to consumer. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the Store · OneLake phase lights up, and mirroring or shortcuts show a dashed line into OneLake. Animations are off when the system asks for reduced motion.
+Select a use case or agent to highlight its path and draw the flow from source to consumer. The bar under the header lists the steps and the description in both views. Select a step there to open that component's details. Dots move along the path step by step. When a step stores data (lakehouse, warehouse, eventhouse, mirroring, shortcuts, SQL or Cosmos DB), the Store · OneLake phase lights up, and mirroring or shortcuts show a dashed line into OneLake. Animations are off when the system asks for reduced motion.
 Select a team to highlight the components that role works with.
 
 ## Quality lens
