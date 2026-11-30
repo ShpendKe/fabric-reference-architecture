@@ -5,6 +5,7 @@
 
 pillars:
   - id: rel
+    short: Reliability
     name: Reliability
     color: "#2f6fdb"
     summary: Keep predictable availability and recover from platform or workload failures. Fabric heals common failures itself, but regional recovery is a shared responsibility.
@@ -60,6 +61,7 @@ pillars:
         learn: https://learn.microsoft.com/fabric/security/reliability-fabric
 
   - id: sec
+    short: Security
     name: Security
     color: "#0f8f7e"
     summary: Protect data, identities, and workloads through workspace isolation, least privilege, managed identities, encryption, private networking, and continuous monitoring.
@@ -128,6 +130,7 @@ pillars:
         learn: https://learn.microsoft.com/fabric/governance/external-data-sharing-overview
 
   - id: cost
+    short: Cost
     name: Cost Optimization
     color: "#b58900"
     summary: Capacity is the main cost driver and is billed while it runs, not by how much you use it. Size it to real usage, automate pauses, and make every team own its spend.
@@ -184,6 +187,7 @@ pillars:
         learn: https://learn.microsoft.com/fabric/real-time-intelligence/data-activator/activator-introduction
 
   - id: ops
+    short: Operations
     name: Operational Excellence
     color: "#8a4fd8"
     summary: Microsoft runs the platform, you run the workloads. Deploy through code and pipelines, monitor the right signals, and rehearse incidents.
@@ -232,6 +236,7 @@ pillars:
         learn: https://learn.microsoft.com/azure/well-architected/microsoft-fabric/operational-excellence
 
   - id: perf
+    short: Performance
     name: Performance Efficiency
     color: "#b4489c"
     summary: Every operation consumes capacity units. Plan capacity from a measured baseline, isolate heavy workloads, and tune queries before you buy a bigger SKU.

@@ -63,7 +63,7 @@ const ICONS = {
 const icon = (name, cls = "") =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.app}</svg>`;
 
-const state = { manifest: [], plat: null, explain: {}, details: {}, waf: {}, q: null, arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
+const state = { manifest: [], plat: null, explain: {}, details: {}, waf: {}, qs: [], arch: null, industry: null, view: "detailed", sel: null, zoom: 0, index: new Map(), back: false, glossaryQ: "" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -102,7 +102,7 @@ function readParams() {
   state.industry = p.get("industry") || state.manifest[0].id;
   state.view = p.get("view") === "simple" ? "simple" : "detailed";
   state.sel = p.get("uc");
-  state.q = p.get("q");
+  state.qs = (p.get("q") || "").split(",").filter(Boolean);
   const t = p.get("theme");
   if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
 }
@@ -111,7 +111,7 @@ function writeParams() {
   p.set("industry", state.industry);
   p.set("view", state.view);
   if (state.sel) p.set("uc", state.sel);
-  if (state.q) p.set("q", state.q);
+  if (state.qs.length) p.set("q", state.qs.join(","));
   const t = document.documentElement.dataset.theme;
   if (t) p.set("theme", t);
   history.replaceState(null, "", `?${p}`);
@@ -254,23 +254,31 @@ function applyFocus() {
   canvas.querySelector(".xc-band")?.classList.toggle("on", !!u?.stages);
   canvas.querySelector(".p-cloud")?.classList.toggle("xc-on", !!u?.stages);
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
-  // Quality lens: components that contribute to the selected Well-Architected pillar get a badge
-  const q = pillar();
-  canvas.classList.toggle("lens", !!q);
-  if (q) canvas.style.setProperty("--qc", q.color);
-  canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("qhit", !!q?.items?.[el.dataset.id]));
+  // Quality lens: components that contribute to a selected Well-Architected pillar get one dot per pillar
+  const qs = pillars();
+  canvas.classList.toggle("lens", qs.length > 0);
+  canvas.querySelectorAll(".tile").forEach((el) => {
+    el.querySelector(".qdots")?.remove();
+    const hits = qs.filter((p) => p.items?.[el.dataset.id]);
+    el.classList.toggle("qhit", hits.length > 0);
+    if (!hits.length) return;
+    el.style.setProperty("--qc", hits.length === 1 ? hits[0].color : "var(--accent)");
+    el.insertAdjacentHTML("beforeend", `<span class="qdots" aria-hidden="true">${hits.map((p) => `<i style="background:${p.color}" title="${esc(p.name)}"></i>`).join("")}</span>`);
+  });
+  renderQbar();
   renderPathbar(u);
 }
 const cap = (x) => x[0].toUpperCase() + x.slice(1);
 const medLabel = (list) => list.map((x) => x.endsWith("?") ? `${cap(x.slice(0, -1))} (optional)` : cap(x)).join(" → ");
 function renderPathbar(u) {
   const bar = $("#pathbar");
-  const q = pillar();
-  if (!u && q) {
-    const n = Object.keys(q.items || {}).filter((id) => get(id)).length;
-    const notes = state.arch.waf?.[q.id]?.length || 0;
-    bar.innerHTML = `<span class="q-chip" style="--qc:${q.color}">${esc(q.name)}</span><span class="lead">${esc(q.summary)}</span>
-      <button class="q-open" data-quality>${n} components${notes ? ` · ${notes} ${notes === 1 ? "note" : "notes"} from the article` : ""} · details</button>`;
+  const qs = pillars();
+  if (!u && qs.length) {
+    const ids = new Set(qs.flatMap((p) => Object.keys(p.items || {})).filter((id) => get(id)));
+    const notes = qs.reduce((n, p) => n + (state.arch.waf?.[p.id]?.length || 0), 0);
+    const lead = qs.length === 1 ? qs[0].summary : `Components that contribute to ${qs.map((p) => p.name).join(", ")}. A dot per pillar shows which.`;
+    bar.innerHTML = `<span class="lead">${esc(lead)}</span>
+      <button class="q-open" data-quality>${ids.size} components${notes ? ` · ${notes} ${notes === 1 ? "note" : "notes"} from the article` : ""} · details</button>`;
     return;
   }
   if (!u) {
@@ -476,31 +484,42 @@ function showItem(id) {
     ${x.plain ? `<p class="plain">${esc(x.plain)}</p>` : it.summary ? `<p class="plain">${esc(it.summary)}</p>` : ""}
     ${scopeNote(id)}${flow}${deep}${qualityHtml(id)}${tabHtml ? `<h4>Examples & context</h4>${tabHtml}` : ""}${teamHtml}${ucHtml}${learn}`, it.wl ? wlColor(it.wl) : "var(--p-teams)");
 }
-const pillar = () => state.waf.pillars?.find((p) => p.id === state.q) || null;
+// Selected pillars, always in framework order
+const pillars = () => (state.waf.pillars || []).filter((p) => state.qs.includes(p.id));
+function renderQbar() {
+  const all = state.waf.pillars || [];
+  $("#qbar").innerHTML = all.length ? `<span class="q-label">Quality lens</span>${all.map((p) =>
+    `<button class="q-chip" data-qp="${esc(p.id)}" aria-pressed="${state.qs.includes(p.id)}" style="--qc:${p.color}" title="${esc(p.name)}"><i></i>${esc(p.short || p.name)}</button>`).join("")}
+    ${state.qs.length ? `<button class="q-clear" data-qp="">Clear</button>` : '<span class="q-hint">Select one or more Well-Architected pillars</span>'}` : "";
+}
 const learnLink = (url, label = "Microsoft Learn") => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : "";
 // How a component supports each Well-Architected pillar. The active lens comes first.
 function qualityHtml(id) {
   const list = (state.waf.pillars || []).filter((p) => p.items?.[id]);
   if (!list.length) return "";
-  list.sort((a, b) => (b.id === state.q) - (a.id === state.q));
+  list.sort((a, b) => state.qs.includes(b.id) - state.qs.includes(a.id));
   return `<h4>Quality · Well-Architected</h4>${list.map((p) => {
     const x = p.items[id];
-    return `<div class="q-item ${p.id === state.q ? "on" : ""}" style="--qc:${p.color}"><b>${esc(p.name)}</b><p>${esc(x.how)}</p>
+    return `<div class="q-item ${state.qs.includes(p.id) ? "on" : ""}" style="--qc:${p.color}"><b>${esc(p.name)}</b><p>${esc(x.how)}</p>
       ${x.config?.length ? `<ul>${x.config.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${x.learn ? `<p class="q-src">${learnLink(x.learn)}</p>` : ""}</div>`;
   }).join("")}`;
 }
 function showQuality() {
-  const q = pillar();
-  if (!q) return;
+  const qs = pillars();
+  if (!qs.length) return;
   state.back = false;
-  const a = state.arch, notes = a.waf?.[q.id] || [];
-  const comps = Object.keys(q.items || {}).filter((id) => get(id));
-  openDrawer(`<span class="kicker">Quality lens · Well-Architected</span><h3>${esc(q.name)}</h3><p class="plain">${esc(q.summary)}</p>
+  const a = state.arch;
+  const block = (q) => {
+    const notes = a.waf?.[q.id] || [];
+    const comps = Object.keys(q.items || {}).filter((id) => get(id));
+    return `<section class="q-pillar" style="--qc:${q.color}"><h3 class="q-h">${esc(q.name)}</h3><p class="plain">${esc(q.summary)}</p>
     ${notes.length ? `<h4>In ${esc(a.name)}</h4><ul class="q-notes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>${a.source ? `<p class="q-src">From the article: ${learnLink(a.source.url, a.source.title)}</p>` : ""}` : ""}
     <h4>Components that contribute</h4><div class="links">${linkBtns(comps)}</div>
-    <h4>Platform settings</h4>${(q.platform || []).map((x) => `<div class="q-item" style="--qc:${q.color}"><b>${esc(x.area)}</b><p>${esc(x.text)}</p>${x.learn ? `<p class="q-src">${learnLink(x.learn)}</p>` : ""}</div>`).join("")}
+    <h4>Platform settings</h4>${(q.platform || []).map((x) => `<div class="q-item"><b>${esc(x.area)}</b><p>${esc(x.text)}</p>${x.learn ? `<p class="q-src">${learnLink(x.learn)}</p>` : ""}</div>`).join("")}
     ${q.tradeoffs?.length ? `<h4>Tradeoffs</h4><ul class="q-notes trade">${q.tradeoffs.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    <h4>Learn more</h4><p>${learnLink(q.learn, `Well-Architected: ${q.name} for Fabric`)}</p>`, q.color);
+    <p class="q-src">${learnLink(q.learn, `Well-Architected: ${q.name} for Fabric`)}</p></section>`;
+  };
+  openDrawer(`<span class="kicker">Quality lens · Well-Architected</span>${qs.length > 1 ? `<h3>${qs.length} pillars</h3>` : ""}${qs.map(block).join("")}`, qs[0].color);
 }
 function scopeNote(id) {
   const scope = archScope();
@@ -636,6 +655,14 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.view) { state.view = b.dataset.view; render(); return; }
   if ("quality" in b.dataset) { showQuality(); return; }
+  if ("qp" in b.dataset) {
+    const id = b.dataset.qp;
+    state.qs = !id ? [] : state.qs.includes(id) ? state.qs.filter((x) => x !== id) : state.qs.concat(id);
+    applyFocus();
+    writeParams();
+    if ($("#drawer").classList.contains("open") && $("#drawer-body .q-pillar")) state.qs.length ? showQuality() : closeDrawer();
+    return;
+  }
   if (b.dataset.zoom !== undefined) {
     const z = Number(b.dataset.zoom);
     state.zoom = z === 0 ? 0 : state.zoom + z;
@@ -707,12 +734,6 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 window.addEventListener("resize", () => requestAnimationFrame(fit));
-$("#quality").addEventListener("change", (e) => {
-  state.q = e.target.value || null;
-  applyFocus();
-  writeParams();
-  if (state.q) showQuality(); else closeDrawer();
-});
 $("#industry").addEventListener("change", async (e) => {
   state.industry = e.target.value;
   state.sel = null;
@@ -742,9 +763,7 @@ async function init() {
     state.details = details || {};
     state.waf = waf || {};
     readParams();
-    if (!state.waf.pillars?.some((p) => p.id === state.q)) state.q = null;
-    $("#quality").innerHTML = `<option value="">Quality lens: off</option>` + (state.waf.pillars || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
-    $("#quality").value = state.q || "";
+    state.qs = state.qs.filter((id) => state.waf.pillars?.some((p) => p.id === id));
     if (!manifest.some((m) => m.id === state.industry)) state.industry = manifest[0].id;
     const opt = (m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`;
     const groupsOrder = [...new Set(manifest.map((m) => m.group || ""))];

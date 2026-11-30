@@ -36,7 +36,7 @@ Then open <http://localhost:3310>.
 | `industry` | Any `id` from `architectures/manifest.json` | First entry |
 | `view` | `simple`, `detailed` | `detailed` |
 | `uc` | A use case `id` from the industry file | none |
-| `q` | Quality lens: `rel`, `sec`, `cost`, `ops`, `perf` | none |
+| `q` | Quality lens pillars, comma-separated: `rel`, `sec`, `cost`, `ops`, `perf` | none |
 | `theme` | `light`, `dark` | system setting |
 
 Example: `?industry=banking&view=simple&uc=fraud&theme=dark`
@@ -61,9 +61,9 @@ Select a team to highlight the components that role works with.
 
 ## Quality lens
 
-The **Quality lens** in the header applies one pillar of the [Azure Well-Architected Framework for Microsoft Fabric](https://learn.microsoft.com/azure/well-architected/microsoft-fabric/overview): Reliability, Security, Cost Optimization, Operational Excellence, or Performance Efficiency.
+The **Quality lens** chips under the header apply one or more pillars of the [Azure Well-Architected Framework for Microsoft Fabric](https://learn.microsoft.com/azure/well-architected/microsoft-fabric/overview): Reliability, Security, Cost Optimization, Operational Excellence, or Performance Efficiency.
 
-- Components that contribute to the pillar get a colored badge, the rest dim.
+- Components that contribute get one colored dot per selected pillar, the rest dim.
 - The details panel lists the platform settings that have no tile of their own (capacity, workspaces, tenant), the tradeoffs, and for a Microsoft reference architecture the considerations from its article.
 - Every component's details show how it supports each pillar and what to configure, with a Microsoft Learn link.
 
