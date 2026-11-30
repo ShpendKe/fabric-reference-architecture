@@ -363,7 +363,9 @@ button.medal:hover { border-color: #0f8f7e; }
 .sec.store { transition: box-shadow .3s, border-color .3s; }
 .canvas.focus .sec.store.on { border-color: #0f8f7e; animation: ol-pulse 2.4s ease-in-out infinite; }
 @keyframes ol-pulse { 0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, #0f8f7e 40%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #0f8f7e 35%, transparent), 0 0 22px color-mix(in srgb, #0f8f7e 30%, transparent); } }
-.canvas.focus .medallion.on .medal { border-color: #0f8f7e; background: color-mix(in srgb, #0f8f7e 14%, var(--surface)); }
+.canvas.focus .medallion.on .medal:not(.on):not(.opt) { opacity: .35; }
+.canvas.focus .medallion.on .medal.opt { border: 1.5px dashed #0f8f7e; }
+.canvas.focus .medallion.on .medal.on { border-color: #0f8f7e; background: color-mix(in srgb, #0f8f7e 14%, var(--surface)); }
 .wires .hot.ol { stroke: #0f8f7e; stroke-dasharray: 4 4; opacity: .85; }
 .wires .pkt { fill: var(--hot); filter: drop-shadow(0 0 3px var(--hot)); }
 .wires .pkt.ol { fill: #0f8f7e; filter: drop-shadow(0 0 4px #0f8f7e); }

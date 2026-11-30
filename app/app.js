@@ -230,7 +230,14 @@ function applyFocus() {
   const store = u?.stages ? onelakeIds(u) : [];
   canvas.querySelector(".sec.store")?.classList.toggle("on", store.length > 0);
   // Medallion is an optional pattern: only paths that refine data through layers light it up
-  canvas.querySelector(".medallion")?.classList.toggle("on", !!u?.medallion);
+  // Each path names the layers it really uses. A trailing "?" marks a layer the source calls optional.
+  const layers = (u?.medallion || []).map((x) => ({ name: x.replace("?", ""), opt: x.endsWith("?") }));
+  canvas.querySelector(".medallion")?.classList.toggle("on", layers.length > 0);
+  canvas.querySelectorAll(".medallion .medal").forEach((m) => {
+    const hit = layers.find((x) => m.classList.contains(x.name));
+    m.classList.toggle("on", !!hit && !hit.opt);
+    m.classList.toggle("opt", !!hit && hit.opt);
+  });
   const scope = archScope();
   canvas.querySelectorAll(".tile").forEach((el) => el.classList.toggle("oos", !!scope && !scope.has(el.dataset.id) && get(el.dataset.id)?.kind !== "team"));
   // Governance and Copilot apply to every path. Tiles in use stay lit while a path is selected.
@@ -239,6 +246,8 @@ function applyFocus() {
   canvas.querySelectorAll(".uc-card").forEach((el) => el.classList.toggle("on", el.dataset.uc === state.sel));
   renderPathbar(u);
 }
+const cap = (x) => x[0].toUpperCase() + x.slice(1);
+const medLabel = (list) => list.map((x) => x.endsWith("?") ? `${cap(x.slice(0, -1))} (optional)` : cap(x)).join(" → ");
 function renderPathbar(u) {
   const bar = $("#pathbar");
   if (!u) {
@@ -250,7 +259,7 @@ function renderPathbar(u) {
     bar.innerHTML = `<span class="uc-name">${esc(u.name)} work with:</span><span class="step">${u.uses.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}</span><button class="clear" data-uc="">Clear</button>`;
     return;
   }
-  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}${s.some((id) => ONELAKE.includes(id)) ? '<span class="ol-tag">in OneLake</span>' : ""}</span>`);
+  const steps = u.stages.map((s) => `<span class="step">${s.map((id) => `<span class="pill">${esc(get(id)?.item.name || id)}</span>`).join("")}${s.some((id) => ONELAKE.includes(id)) ? '<span class="ol-tag">in OneLake</span>' : ""}${s.includes("lakehouse") && u.medallion ? `<span class="ol-tag">${esc(medLabel(u.medallion))}</span>` : ""}</span>`);
   bar.innerHTML = `<span class="uc-name">${esc(u.name)}:</span>${steps.join('<span class="arrow">→</span>')}<button class="clear" data-uc="">Clear</button>`;
 }
 

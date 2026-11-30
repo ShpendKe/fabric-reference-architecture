@@ -33,17 +33,19 @@ use_cases:
     area: Step 1, 2, 5
     summary: Pipelines land data in bronze. Notebooks and dataflows refine it to silver and gold. Power BI reads gold with Direct Lake.
     stages: [[g-rdb, g-semi, g-unstr], [pipeline], [lakehouse], [notebook, dataflow], [semanticmodel, sqlendpoint], [c-pbi, c-excel]]
-    medallion: true
+    medallion: [bronze, silver, gold]
   - id: g-hot
     name: "Hot path: real-time analytics"
     area: Step 3, 4
     summary: An eventstream ingests events into an eventhouse (and optionally bronze). Dashboards show trends, Activator reacts.
     stages: [[g-iot], [eventstream], [eventhouse, lakehouse], [kql], [rtdashboard, activator], [c-teams, c-automate]]
+    medallion: [bronze?]
   - id: g-ml
     name: Data science on the lakehouse
     area: Step 5
     summary: Data scientists explore gold data in notebooks, then train, track, and deploy models.
     stages: [[lakehouse], [notebook], [datascience], [c-pbi]]
+    medallion: [gold]
   - id: g-apps
     name: Custom APIs and apps
     area: Step 5

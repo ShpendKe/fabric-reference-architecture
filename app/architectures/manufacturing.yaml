@@ -53,13 +53,13 @@ use_cases:
     area: Operations
     summary: Availability, performance, and quality per line and shift.
     stages: [[mes, erp], [mirroring, openmirroring], [lakehouse, warehouse], [mlv, dbt], [semanticmodel], [directlake], [c-pbi]]
-    medallion: true
+    medallion: [bronze, silver, gold]
   - id: quality
     name: Quality prediction
     area: Quality
     summary: Predict scrap from process parameters and supplier material quality.
     stages: [[historian, qms, supplier, images], [pipeline, copyjob, shortcut], [lakehouse], [notebook, datascience, aifunctions], [semanticmodel], [c-pbi]]
-    medallion: true
+    medallion: [bronze, silver, gold]
   - id: energy
     name: Energy per unit
     area: Sustainability
