@@ -69,7 +69,7 @@ use_cases:
     area: Lending
     summary: Score applications with bureau data and return the score to the loan app.
     stages: [[lending, bureau, core], [mirroring, copyjob], [lakehouse], [datascience], [modelendpoint, udf], [c-apps]]
-  - id: docs
+  - id: doc-intel
     name: Document intelligence
     area: Operations
     summary: Extract key terms from contracts and statements into tables.

@@ -60,7 +60,7 @@ use_cases:
     summary: Predict scrap from process parameters and supplier material quality.
     stages: [[historian, qms, supplier, images], [pipeline, copyjob, shortcut], [lakehouse], [notebook, datascience, aifunctions], [semanticmodel], [c-pbi]]
     medallion: [bronze, silver, gold]
-  - id: energy
+  - id: energy-per-unit
     name: Energy per unit
     area: Sustainability
     summary: Link energy use to produced units to find waste and shift load.

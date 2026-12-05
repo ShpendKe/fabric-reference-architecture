@@ -29,6 +29,17 @@ python3 -m http.server 3310 --directory app
 
 Then open <http://localhost:3310>.
 
+## Validate content
+
+The deploy workflow checks the YAML before it publishes the page, and also runs on pull requests. Run the same check locally:
+
+```bash
+pip install pyyaml==6.0.3
+python3 scripts/validate_yaml.py
+```
+
+It parses every file with a strict YAML parser (PyYAML), rejects duplicate keys, checks required fields, and makes sure every id in `stages`, `ingest`, `via`, `scope`, `uses`, `notes`, `details.yaml`, `explain.yaml`, and `waf.yaml` points to a known component. Use case and agent ids must not reuse a component id. Quote values that end in `?`, for example `medallion: ["bronze?"]`.
+
 ## URL parameters
 
 | Parameter | Values | Default |
