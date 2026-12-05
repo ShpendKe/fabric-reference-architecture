@@ -39,7 +39,7 @@ use_cases:
     area: Step 3, 4
     summary: An eventstream ingests events into an eventhouse (and optionally bronze). Dashboards show trends, Activator reacts.
     stages: [[g-iot], [eventstream], [eventhouse, lakehouse], [kql], [rtdashboard, activator], [c-teams, c-automate]]
-    medallion: [bronze?]
+    medallion: ["bronze?"]
   - id: g-ml
     name: Data science on the lakehouse
     area: Step 5
