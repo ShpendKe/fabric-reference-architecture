@@ -8,7 +8,7 @@ source:
 panel_title: Agents & data flows
 use_case_label: Paths from the article
 
-scope: [mirroring, copyjob, pipeline, dataflow, shortcut, eventstream, rthub, dataagent, copilot, catalog, purview, lakehouse, warehouse, eventhouse, sqldb, notebook, datascience, kql, sqlendpoint, directlake, semanticmodel, graphql, modelendpoint, activator, rtdashboard, gateway, dataverse, eventhubs, c-pbi, c-teams, c-mcs, c-apps, c-share, z-entra, z-kv, z-iac, z-git, z-mon, z-cap, z-foundry, z-dbx, z-adls, z-purview]
+scope: [mirroring, copyjob, pipeline, dataflow, shortcut, eventstream, dataagent, copilot, catalog, purview, lakehouse, warehouse, eventhouse, sqldb, notebook, datascience, kql, sqlendpoint, directlake, semanticmodel, graphql, modelendpoint, activator, rtdashboard, gateway, dataverse, eventhubs, c-pbi, c-teams, c-mcs, c-apps, c-share, z-entra, z-kv, z-iac, z-git, z-mon, z-cap, z-foundry, z-aml, z-dbx, z-adls, z-purview, z-policy, z-cost]
 
 sources:
   - group: Azure & external databases
@@ -48,7 +48,7 @@ use_cases:
     name: Files to medallion
     area: Semi-structured
     summary: Files land in bronze. Spark flattens JSON and XML, dataflows clean it, and gold serves Power BI.
-    stages: [[e-files, e-cloudstore], [pipeline, shortcut], [lakehouse], [notebook, dataflow], [directlake], [c-pbi]]
+    stages: [[e-files, e-cloudstore], [pipeline, shortcut], [lakehouse], [notebook, dataflow], [sqlendpoint], [semanticmodel], [directlake], [c-pbi]]
     medallion: [bronze, silver, gold]
   - id: e-rt
     name: Streaming analytics
@@ -58,8 +58,8 @@ use_cases:
   - id: e-ml
     name: Train and serve models
     area: Enrich
-    summary: Train with scikit-learn, XGBoost, or SynapseML, track with MLflow, and score in batch or through endpoints.
-    stages: [[lakehouse, warehouse], [notebook], [datascience], [modelendpoint], [c-apps]]
+    summary: Train with scikit-learn, XGBoost, or SynapseML, track with MLflow, and score in batch or through endpoints. Power BI shows the predictions.
+    stages: [[lakehouse, warehouse], [notebook], [datascience], [modelendpoint], [c-apps, c-pbi]]
   - id: e-share
     name: Share and build apps
     area: Serve
@@ -81,6 +81,9 @@ notes:
   z-git: "GitHub or Azure DevOps for source control and CI/CD."
   z-mon: "Workspace monitoring for query diagnosis, dashboards, and alerts."
   z-foundry: "Foundry agents can use Fabric data agents as domain experts."
+  z-aml: "Runs models with batch endpoints. Shares the same data with Fabric through OneLake shortcuts."
+  z-policy: "Enforces compliance, data governance, and cost control across the platform."
+  z-cost: "Shows the meters of the Fabric capacity and tracks budgets."
 
 # Considerations from the article, by Well-Architected pillar
 waf:

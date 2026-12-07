@@ -8,7 +8,7 @@ source:
 panel_title: Agents & data flows
 use_case_label: Paths from the article
 
-scope: [c-m365, c-mcs, pipeline, mirroring, copyjob, eventstream, gateway, eventhubs, iothub, dataagent, olsecurity, purview, warehouse, lakehouse, eventhouse, notebook, dataflow, mlv, kql, semanticmodel, directlake, c-pbi, c-share, z-entra, z-pl, z-git, z-mon, z-cap, z-foundry]
+scope: [c-m365, c-mcs, pipeline, mirroring, copyjob, eventstream, gateway, eventhubs, iothub, dataagent, shortcut, olsecurity, purview, warehouse, lakehouse, eventhouse, notebook, dataflow, mlv, kql, semanticmodel, directlake, c-pbi, c-share, z-entra, z-pl, z-git, z-mon, z-cap, z-foundry, z-aml]
 
 sources:
   - group: Data warehouse
@@ -44,8 +44,13 @@ use_cases:
   - id: b-xform
     name: Transform for BI
     area: Transform
-    summary: Dataflows for low-code transformations, notebooks for large data in production, and materialized lake views to precompute results.
-    stages: [[warehouse, lakehouse], [dataflow, notebook, mlv], [semanticmodel], [directlake], [c-pbi]]
+    summary: Dataflows for low-code transformations, notebooks for large data in production, and materialized lake views to precompute results for DirectQuery reports.
+    stages: [[warehouse, lakehouse], [dataflow, notebook, mlv], [semanticmodel], [c-pbi]]
+  - id: b-share
+    name: Share datasets
+    area: Serve
+    summary: OneLake shortcuts make warehouse and lakehouse tables available as shared datasets without copies.
+    stages: [[warehouse, lakehouse], [shortcut], [c-share]]
 
 notes:
   pipeline: "Metadata-driven framework that loads only changed rows per table using a watermark."
@@ -55,7 +60,9 @@ notes:
   mlv: "Precompute and store results so DirectQuery reports run faster."
   olsecurity: "Permissions inherit from workspace to item to folder."
   purview: "Sensitivity labels follow the data from source to business user."
-  z-foundry: "Enrich phase: some data goes to Foundry or Azure Machine Learning models."
+  shortcut: "Serve phase: shares datasets with other teams and tenants without copying data."
+  z-foundry: "Enrich phase: some data goes to Foundry models."
+  z-aml: "Enrich phase: some data goes to Azure Machine Learning models."
 
 # Considerations from the article, by Well-Architected pillar
 waf:

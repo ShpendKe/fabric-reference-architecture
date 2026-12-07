@@ -9,7 +9,7 @@ panel_title: Data flows
 use_case_label: Paths from the article
 
 # Components the article uses. Everything else is dimmed.
-scope: [pipeline, dataflow, eventstream, rthub, lakehouse, notebook, datascience, warehouse, sqlendpoint, semanticmodel, directlake, eventhouse, kql, activator, rtdashboard, copilot, purview, c-pbi, c-excel, c-m365, c-automate, c-apps, c-teams, z-entra, z-pl, z-cap, z-dbx]
+scope: [pipeline, dataflow, eventstream, rthub, lakehouse, notebook, datascience, warehouse, sqlendpoint, semanticmodel, directlake, eventhouse, kql, activator, rtdashboard, copilot, purview, c-pbi, c-excel, c-automate, c-apps, c-teams, z-entra, z-pl, z-cap, z-dbx, z-aml]
 
 sources:
   - group: Structured
@@ -61,10 +61,12 @@ notes:
   eventhouse: "Stores and indexes time-based events for fast KQL queries."
   activator: "Responds to data conditions with Teams, email, Power Automate, or a Fabric item."
   rtdashboard: "Shows trends and anomalies in fast-arriving data."
+  warehouse: "Serves curated gold data for interactive analysis and reports."
   sqlendpoint: "Read-only T-SQL access for analysts and tools such as Excel or SSMS."
   directlake: "In-memory performance on gold tables without importing data."
   purview: "Foundational governance across the platform."
   z-dbx: "Alternative: can replace or complement Fabric data engineering."
+  z-aml: "Alternative: can replace or complement Fabric Data Science with online inference, drift monitoring, and custom generative AI apps."
 
 # Considerations from the article, by Well-Architected pillar
 waf:

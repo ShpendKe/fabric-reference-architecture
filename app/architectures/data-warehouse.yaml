@@ -8,7 +8,7 @@ source:
 panel_title: Data flows
 use_case_label: Paths from the article
 
-scope: [copyjob, pipeline, dataflow, mirroring, openmirroring, shortcut, gateway, copilot, catalog, purview, domains, lineage, warehouse, lakehouse, sqlendpoint, semanticmodel, directlake, c-pbi, z-entra, z-kv, z-git, z-cap, z-adls, adf, z-dbx]
+scope: [copyjob, pipeline, dataflow, mirroring, openmirroring, shortcut, gateway, copilot, catalog, purview, domains, lineage, warehouse, lakehouse, sqlendpoint, semanticmodel, directlake, notebook, c-pbi, z-entra, z-kv, z-policy, z-git, z-cap, z-adls, adf, z-dbx]
 
 sources:
   - group: Operational
@@ -45,8 +45,8 @@ use_cases:
   - id: w-gov
     name: Govern and discover
     area: Step 5
-    summary: Purview and the OneLake catalog add discovery, lineage, endorsement, and sensitivity labels.
-    stages: [[warehouse, semanticmodel], [catalog, lineage, purview], [c-pbi]]
+    summary: Purview and the OneLake catalog add discovery, domains, lineage, endorsement, and sensitivity labels.
+    stages: [[warehouse, semanticmodel], [catalog, domains, lineage, purview], [c-pbi]]
 
 notes:
   warehouse: "Landing and curated layers. Stored procedures transform landed data into reporting tables."
@@ -56,6 +56,8 @@ notes:
   directlake: "Reads curated warehouse data straight from OneLake. Direct Lake on SQL can fall back to DirectQuery."
   copilot: "Drafts, explains, and debugs T-SQL in the warehouse."
   adf: "Alternative: keep existing Azure Data Factory pipelines, for example for the SSIS integration runtime."
+  notebook: "Alternative: transform in a lakehouse with Spark notebooks when the team prefers Python or the data is hard to model relationally."
+  z-policy: "Applies only to the Fabric capacity, for example allowed regions, permitted SKUs, or required tags."
   z-dbx: "Alternative: transform in Azure Databricks and surface results through shortcuts or mirrored Unity Catalog."
 
 # Considerations from the article, by Well-Architected pillar
