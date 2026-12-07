@@ -92,7 +92,7 @@ platform:
           - { id: semanticmodel, name: Semantic model, sub: Trusted measures and KPIs, icon: model, wl: pbi, summary: "Curated measures, hierarchies, and relationships, read from OneLake with Direct Lake.", learn: "https://learn.microsoft.com/fabric/data-warehouse/semantic-models" }
           - { id: ontology, name: Ontology, sub: Entities, relationships, rules, icon: ontology, wl: iq, preview: true, summary: "Defines business entities like Customer or Asset, binds them to OneLake data, and grounds agents in trusted language.", learn: "https://learn.microsoft.com/fabric/iq/ontology/overview" }
           - { id: graph, name: Graph, sub: Nodes, edges, GQL, icon: graph, wl: iq, preview: true, summary: Store and traverse connected data for impact chains and dependencies., learn: "https://learn.microsoft.com/fabric/graph/overview" }
-          - { id: planning, name: Planning, sub: Plan, forecast, compare, icon: chart, wl: iq, preview: true, summary: No-code planning and forecasting on top of semantic models., learn: "https://learn.microsoft.com/fabric/iq/plan/overview" }
+          - { id: planning, name: Planning, sub: Plan, forecast, compare, icon: chart, wl: iq, summary: No-code planning and forecasting on top of semantic models., learn: "https://learn.microsoft.com/fabric/iq/plan/overview" }
           - { id: dtb, name: Digital twin builder, sub: Model physical operations, icon: factory, wl: rti, preview: true, summary: Low-code modeling of assets and processes with mapped time series and maintenance data., learn: "https://learn.microsoft.com/fabric/real-time-intelligence/digital-twin-builder/overview" }
       - group: Agents
         items:

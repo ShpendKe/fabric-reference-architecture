@@ -320,7 +320,7 @@ aifunctions:
 # ---------- Fabric IQ ----------
 ontology:
   facts:
-    Contains: "Entity types, properties, relationships, data bindings"
+    Contains: "Entity types, properties, relationships, rules, metrics, data bindings"
     "Used by": "Data agents, operations agents, graph"
   use:
     - "People and agents should use the same business terms across many tables."
@@ -334,14 +334,15 @@ ontology:
     - "Agents and apps query in business terms."
   tips:
     - "Start with a handful of core entities and grow from there."
-    - "Use the ontology agent in Plan mode to draft and review changes before you apply them."
+    - "Let the ontology agent propose changes, then review them before you apply them."
   traps:
     - "Operations agents currently don't work with an ontology that binds to semantic models."
+    - "The old ontology experience retires on Jan 31, 2027. Migrate by creating a copy in the new experience."
 
 graph:
   facts:
     Query: "GQL (ISO standard) or a visual query builder"
-    Data: "Nodes and edges mapped from tables in OneLake"
+    Data: "Nodes and edges mapped from tables in OneLake or mirrored databases"
     Security: "Respects OneLake row and column security"
   use:
     - "The question is about connections: who is linked to whom, over how many steps."
@@ -357,6 +358,7 @@ graph:
     - "Always set an upper limit on hops, for example {1,4}."
   traps:
     - "Open-ended traversals over large graphs get slow and expensive."
+    - "Graph storage is provisioned with at least 100 GB, billed like OneLake cache."
 
 semanticmodel:
   facts:
